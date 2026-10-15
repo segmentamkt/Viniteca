@@ -202,6 +202,32 @@
     var hasExpensive=realMax>absoluteMax;
     var state={category:"Todos",search:"",country:"",priceMin:absoluteMin,priceMax:absoluteMax};
     function q(s){return document.querySelector(s)}
+    function metaTrack(eventName,params){
+      try{if(typeof window.fbq==="function")window.fbq("track",eventName,params||{})}catch(e){}
+    }
+    function metaProductPayload(p,qty){
+      var quantity=Math.max(1,Number(qty)||1);
+      var price=Number(p&&p.price)||0;
+      return {
+        content_ids:[String(p&&p.id||"")],
+        content_name:String(p&&p.name||""),
+        content_type:"product",
+        content_category:String(p&&p.category||""),
+        contents:[{id:String(p&&p.id||""),quantity:quantity,item_price:price}],
+        value:Math.round(price*quantity*100)/100,
+        currency:"PEN"
+      }
+    }
+    function metaCartPayload(){
+      return {
+        content_ids:cart.map(function(item){return String(item.product.id)}),
+        content_type:"product",
+        contents:cart.map(function(item){return {id:String(item.product.id),quantity:item.qty,item_price:Number(item.product.price)||0}}),
+        num_items:cartUnits(),
+        value:Math.round(cartTotal()*100)/100,
+        currency:"PEN"
+      }
+    }
     function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
     function esc(v){return String(v||"").replace(/[&<>'"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]})}
     function out(p){return norm(p.status)==="agotado"}
@@ -278,11 +304,20 @@
       else if(!list.length)q("#grid").innerHTML='<div class="empty"><strong>No encontramos coincidencias.</strong><span>Prueba otra búsqueda o limpia los filtros para volver a ver la selección disponible.</span></div>';
       else q("#grid").innerHTML=list.map(card).join("");
       document.querySelectorAll("[data-add-cart]").forEach(function(btn){btn.addEventListener("click",function(){addCartItem(btn.dataset.addCart)})});
+      document.querySelectorAll(".wa").forEach(function(link){
+        link.addEventListener("click",function(){
+          var card=link.closest(".card");
+          var btn=card&&card.querySelector("[data-add-cart]");
+          var p=btn&&catalog.find(function(x){return String(x.id)===String(btn.dataset.addCart)});
+          if(p)metaTrack("Contact",metaProductPayload(p,1));
+        });
+      });
     }
 
     function fact(label,value){return value?'<div class="fact"><b>'+esc(label)+'</b><span>'+esc(value)+'</span></div>':''}
     function openProduct(id){
       var p=catalog.find(function(x){return String(x.id)===String(id)});if(!p)return;
+      metaTrack("ViewContent",metaProductPayload(p,1));
       var image=productVisual(p);
       var text=waText(p);
       q("#sheetContent").innerHTML='<button class="close" id="closeSheet" aria-label="Cerrar">×</button><div class="sheet-media">'+image+'</div><div class="meta">'+esc(p.category)+'</div><h3>'+esc(p.name)+'</h3><div class="facts">'+fact("Precio",money(p.price))+fact("País",p.country)+fact("Cepa",p.grape)+fact("Añada",p.vintage)+fact("Estado",p.status||"Consultar disponibilidad")+'</div><button class="sheet-wa" id="sheetWa" '+(out(p)?'disabled':'')+'>'+(out(p)?'Producto agotado':'Consultar por WhatsApp')+'</button>';
@@ -310,6 +345,7 @@
     function addCartItem(id){
       var p=catalog.find(function(x){return String(x.id)===String(id)});if(!p)return;
       var item=cartItem(id);if(item)item.qty+=1;else cart.push({product:p,qty:1});
+      metaTrack("AddToCart",metaProductPayload(p,1));
       renderCart();openCart();
     }
     function changeCartQty(id,delta){
@@ -339,6 +375,8 @@
     }
     function sendCartWhatsApp(){
       if(!cart.length)return;
+      metaTrack("InitiateCheckout",metaCartPayload());
+      metaTrack("Contact",metaCartPayload());
       var lines=["Hola La Viniteca, quiero confirmar este pedido:"];
       cart.forEach(function(item){lines.push("• "+item.qty+" x "+item.product.name+" — "+money((Number(item.product.price)||0)*item.qty))});
       lines.push("Total referencial: "+money(cartTotal()));
@@ -346,6 +384,7 @@
     }
     function sendCartPrestashop(){
       if(!cart.length)return;
+      metaTrack("InitiateCheckout",metaCartPayload());
       var needsChoice=cart.find(function(item){return item.product.hasCombinations});
       if(needsChoice){
         window.open(needsChoice.product.productUrl||"https://viniteca.com.pe/","_blank");
@@ -394,6 +433,12 @@
     renderCart();
 
     buildChips();buildCountries();initPrice();render();
+    try{
+      var linkedProduct=new URLSearchParams(window.location.search).get("product");
+      if(linkedProduct&&catalog.some(function(p){return String(p.id)===String(linkedProduct)})){
+        setTimeout(function(){openProduct(linkedProduct)},500);
+      }
+    }catch(e){}
 
     var videos=["video-01.mp4","video-02.mp4","video-03.mp4"],video=q("#bgVideo"),dots=Array.from(document.querySelectorAll(".dot")),current=0,switching=false;
     function updateDots(){dots.forEach(function(d,i){d.classList.toggle("active",i===current)})}
