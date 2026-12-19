@@ -1,0 +1,70 @@
+{
+  "buildCommand": "node viniteca-build.mjs",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(imagenes|mini|fotos|categorias|editorial)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/tiendas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/post/:id/:titulo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/content/:pagina",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:categoria/:producto(\\d+-[^/]+\\.html)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:familia(\\d+-[^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/carrito",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/buscar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pedido",
+      "destination": "/index.html"
+    }
+  ]
+}
