@@ -45,6 +45,8 @@ const legacy=products.map(p=>({
  productUrl:'https://viniteca.com.pe'+p.url,addToCartUrl:'https://viniteca.com.pe/index.php?controller=cart&add=1&id_product='+p.id+'&qty=1',hasCombinations:false,
  status:p.stock>=p.min&&p.available?'Consultar disponibilidad':'Agotado'
 }));
+const labels = new Map([['Tinto','Tintos'],['Blanco','Blancos'],['Inicio','Packs y promociones']]);
+for(const p of legacy)p.category=labels.get(p.category)||p.category;
 output('catalogo-data.js','window.VINITECA_CATALOG='+safe(legacy)+';');
 let assistant=old.replace(/<script src="\/api\/prestashop-catalog[^"]*"><\/script>/,'')
  .replace(/<script>\s*!function\(f,b,e,v,n,t,s\)[\s\S]*?<\/script>/,()=>tracking)
@@ -53,6 +55,40 @@ let assistant=old.replace(/<script src="\/api\/prestashop-catalog[^"]*"><\/scrip
  .replace('item.qty+=delta;', 'if(item.qty+delta>item.product.stock)return;item.qty+=delta;')
  .replace('data-add-cart="\'+esc(p.id)+\'">Agregar','data-add-cart="\'+esc(p.id)+\'"\'+(out(p)?" disabled":"")+\'>\'+(out(p)?"Agotado":"Agregar")+\'')
  .replace('<body>','<body><a href="/" style="display:block;background:#3e1423;text-align:center;padding:12px 0;color:white">← Volver a la tienda de La Viniteca</a>');
+// El widget de ChatLevel puede estar bloqueado. Conservar un canal de ayuda sin enviar mensajes automáticamente.
+const help = `
+<dialog id="consulta" aria-labelledby="consulta-titulo">
+  <form method="dialog"><button aria-label="Cerrar asesoría">×</button></form>
+  <img src="/assets/sira-avatar.webp" width="56" height="56" alt="">
+  <h2 id="consulta-titulo">¿Te ayudamos a elegir?</h2>
+  <p>El chat de SIRA no está disponible en este momento. El equipo de La Viniteca puede recomendarte un vino por WhatsApp.</p>
+  <a href="https://wa.me/${number}?text=Hola%20La%20Viniteca%2C%20quiero%20recibir%20asesor%C3%ADa." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a>
+</dialog>
+<style>
+  .sira-avatar-overlay::after{display:none}
+  button.sira-avatar-overlay{pointer-events:auto;cursor:pointer;padding:0;border:0}
+  #consulta{margin:auto;padding:28px;border:0;border-radius:18px;width:min(400px,92vw);background:#fffcf8;color:#241915;box-sizing:border-box}
+  #consulta::backdrop{background:#1c0c12aa}
+  #consulta img{object-fit:cover;border-radius:50%}
+  #consulta button{float:right;color:#5b1931;background:none;font-size:26px;min-width:36px;border:none;cursor:pointer}
+  #consulta h2{font:normal 28px/1.1 Georgia,serif;margin:14px 0 10px;color:#5b1931}
+  #consulta p{line-height:1.55;font-size:15px;margin:0 0 18px}
+  #consulta a{display:block;text-align:center;color:#fff;border-radius:10px;background:#711931;font-size:15px;padding:14px}
+</style>`;
+assistant=assistant
+ .replace('maximumFractionDigits:0','minimumFractionDigits:2,maximumFractionDigits:2')
+ .replace(/<div class="sira-avatar-overlay" aria-hidden="true">([\s\S]*?)<\/div>/, '<button type="button" class="sira-avatar-overlay" aria-label="Abrir asesoría de SIRA">$1</button>'+help)
+ .replace(/var x=window\.innerWidth-42[\s\S]*?q\("#siraPathButton"\)\.addEventListener\("click",openSiraChat\);/,`var targets=document.elementsFromPoint(window.innerWidth-42,window.innerHeight-42);
+      var launch=targets.find(function(e){
+        return !e.closest('.sira-avatar-overlay,.sira-online,#cartLaunch,#cartPanel,#siraPathButton,main,section') &&
+          e.matches('button,[role=button],[id*="chat" i],[class*="chat" i]');
+      });
+      if(launch){launch.click();return}
+      q("#consulta").showModal();
+    }
+    q("#siraPathButton").addEventListener("click",openSiraChat);
+    q(".sira-avatar-overlay").addEventListener("click",openSiraChat);`);
+assert(assistant.includes('q("#consulta").showModal()')&&assistant.includes('aria-label="Abrir asesoría de SIRA"'));
 output('asesoria.html',assistant);
 console.log('La Viniteca · '+products.length+' productos · '+Object.keys(media.files).length+' archivos visuales comprobados.');
 
