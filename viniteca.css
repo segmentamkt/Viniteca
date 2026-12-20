@@ -370,3 +370,66 @@ body:has(.mobileBuy) .sira{bottom:78px}body:has(.cart) .sira{display:none}.up.sh
 .shopProduct{display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding:10px 0}.shopProduct img{height:86px;width:65px;object-fit:contain}.shopProduct span{flex:1}.shopProduct b{color:var(--wine);max-width:160px}
 .social{margin-left:0;align-items:center;gap:12px}.share .deal{margin:0}.foot a:hover{color:#e1d5c0}
 @media(max-width:760px){.sira{bottom:14px;right:12px;font-size:12px}.up.show{right:14px;bottom:74px}.shopProduct{font-size:12px}.shopProduct b{max-width:85px}.shopProduct img{width:48px}.foot{padding-bottom:42px}}
+
+/* PRECIOS VN */
+/* El precio anterior y el ahorro forman una unidad. El precio de venta es el único que se cobra. */
+.vn-prices,.sum .vn-prices,#found .vn-prices{
+ display:inline-flex;max-width:100%;min-width:0;flex:0 1 auto;flex-direction:column;gap:5px;
+ vertical-align:middle;align-items:flex-start;line-height:1.18;letter-spacing:0;text-transform:none;
+ text-align:left;margin:0;font-family:inherit;font-variant-numeric:tabular-nums;
+}
+.vn-prices .vn-before,.sum .vn-before,#found .vn-before{
+ display:flex;flex:0 1 auto;max-width:100%;align-items:center;gap:5px 8px;flex-wrap:wrap;margin:0;
+ font-size:13px;letter-spacing:0;color:#696564;line-height:1.25
+}
+.vn-prices .vn-before del{font:inherit;font-weight:500;color:#706965;text-decoration:line-through;text-decoration-thickness:1.3px;margin:0;white-space:nowrap}
+.vn-prices mark,.vn-cart-save{display:inline-block;white-space:nowrap;color:#432e0e;background:#ffe886;border-radius:999px;padding:4px 9px;line-height:1.15;font-weight:700;font-size:12px}
+.vn-prices .price,.sum .vn-prices .price,.legend .vn-prices .price,#found .vn-prices .price{
+ display:block;font-size:21px;font-weight:800;line-height:1.12;white-space:nowrap;letter-spacing:-.35px;margin:0;color:#be2338;
+}
+.vn-prices .price:only-child{color:var(--wine,#671d36)}
+.legend .vn-prices,.legend .vn-before{align-items:center;justify-content:center}
+.card.desc .vn-prices,.grid1 .vn-prices,.card.desc .vn-before,.grid1 .vn-before{justify-content:flex-start;align-items:flex-start}
+.card.desc .vn-before,.grid1 .vn-before{align-items:center}
+.sum .vn-prices{gap:8px}
+.sum .vn-prices .price{font-size:clamp(28px,3vw,34px);letter-spacing:-.8px}
+.sum .vn-before{font-size:16px;gap:8px 11px}
+.sum .vn-before mark{font-size:14px;padding:5px 10px}
+.info .sum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px}
+.info .sum>.vn-tax{font-size:11px;margin:0 0 3px;color:#686161;white-space:nowrap}
+#found .vn-prices{align-items:flex-end;flex-shrink:0}
+#found .vn-before{justify-content:flex-end;font-size:12px;gap:4px}
+#found .vn-before mark,.cart .vn-before mark{font-size:11px}
+#found .vn-prices .price,.cart .vn-prices .price{font-size:16px}
+.mobileBuy>b{color:#be2338;font-variant-numeric:tabular-nums}
+.vn-saving-total{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:16px}
+.vn-saving-total .vn-cart-save{font-size:14px}
+#grid .vn-prices,#sheetContent .vn-prices{margin:3px 0 12px}
+#grid .vn-before,#sheetContent .vn-before{gap:5px 7px}
+#sheetContent .vn-prices .price{font-size:28px}
+#miniPreview .vn-prices{margin:6px 0}
+@media(max-width:720px){
+ .legend .vn-prices .price,#grid .vn-prices .price{font-size:19px}
+ .legend .vn-before,#grid .vn-before{font-size:12.5px;gap:4px 6px}
+ .legend .vn-before mark,#grid .vn-before mark{font-size:11px;padding:4px 7px}
+ #found .vn-before{flex-direction:column;align-items:flex-end}
+ #found a{gap:8px}
+ .info .sum .vn-prices .price{font-size:28px}
+ .sum .vn-before{font-size:15px}
+ .sum .vn-prices mark{font-size:13px}
+ .cart .vn-before{font-size:12px}
+ .cart .vn-prices mark{white-space:normal}
+}
+@media(max-width:415px){
+ .legend .vn-before,#grid .vn-before{flex-direction:column}
+ .desc .legend .vn-before,.grid1 .legend .vn-before,#grid .vn-before{align-items:flex-start}
+}
+@media(max-width:355px){
+ .legend .vn-before mark,#grid .vn-before mark{white-space:normal}
+}
+.products:not(.grid1) .card .legend,.track .card:not(.desc) .legend{margin-top:auto}
+#grid .card .body h3{flex:1}
+@media(max-width:720px){
+ .sira{padding:3px;gap:0;right:7px;bottom:10px;font-size:0}
+ .sira img{width:31px;height:31px}
+}
