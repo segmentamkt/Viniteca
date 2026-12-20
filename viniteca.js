@@ -3,9 +3,19 @@ const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 const D=JSON.parse($('#datos').textContent),C=D.categories, P=Object.fromEntries(D.products.map(x=>[x.id,x])), docs=D.pages,posts=D.posts;
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const money=c=>'S/ '+(c/100).toFixed(2);
+const VN=(()=>{
+const pen=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function soles(c){return 'S/\u00a0'+pen.format(c/100)}
+function prices(previous,actual){
+ const pair=Number.isSafeInteger(previous)&&Number.isSafeInteger(actual)&&previous>actual&&actual>0;
+ const old=pair?'<span class="vn-before"><del aria-label="Antes '+soles(previous)+'">'+soles(previous)+'</del><mark>Ahorras '+soles(previous-actual)+'</mark></span>':'';
+ return '<span class="vn-prices">'+old+'<b class="price" aria-label="Precio de venta '+soles(actual)+'">'+soles(actual)+'</b></span>';
+}
+return {prices,soles};
+})();
+const money=VN.soles;
 const ids=list=>list.map(x=>P[x]).filter(Boolean);
-const prices=p=>`<b class="price">${money(p.price)}</b>${p.base>p.price?' <del>'+money(p.base)+'</del>':''}`;
+const prices=p=>VN.prices(p.base,p.price);
 const art=name=>'imagenes/'+(name.includes('.')?name:name+'.png');
 const img=(src,alt='',cls='',eager=false)=>`<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}">`;
 const url=t=>'#'+esc(t.url);
@@ -64,16 +74,15 @@ const section=(h,s='',cls='')=>`<div class="secTitle ${cls}"><h2>${h}</h2>${s?'<
 const occasions=[[230,'gift','Para regalar','Ideas listas para dar'],[162,'glass','Para celebrar','Espumantes y champagne'],[11,'grill','Para la parrilla','Tintos con cuerpo'],[203,'home','Para compartir','Gourmet para disfrutar en casa'],[226,'tag','Ofertas','Precios especiales vigentes']];
 const homeCats=[[11,'Tintos','d7c207f235c91ec7'],[12,'Blancos','3be841330c2767c1'],[13,'Rosados','fdf5d9ca6f6ac21d'],[162,'Espumantes','05effae1fe158cba'],[203,'Gourmet','8bf154f36913e9b1'],[182,'Destilados','0f04919d94b4a772']];
 const featured=[270,68,163,260,268,263,43,230,231,232,234,235],hot=[373,255,372,246,441,371,370,291],best=[508,232,483,222,122,44,189,260,576,414];
-const sales=D.products.filter(p=>p.price<p.base).sort((p,q)=>p.price/p.base-q.price/q.base);
+const sales=D.products.filter(p=>p.price<p.base).sort((p,q)=>Number(ok(q))-Number(ok(p))||p.price/p.base-q.price/q.base);
 const newItems=[...D.products].sort((a,b)=>b.added.localeCompare(a.added)||b.id-a.id);
 const tabRows={pick:[['VINOS DESTACADOS',ids(featured)],['NUEVOS PRODUCTOS',newItems],['OFERTAS',sales]],kind:[12,11,13,162,14,182,203].map(i=>[({14:'Generosos',162:'Espumantes',182:'Destilados'})[i]||C[i].name,ids(C[i].items)])};
 const heart=p=>btn('fav:'+p.id,'Favoritos','heart',fav.includes(p.id)?'on':'');
 const comp=p=>btn('compare:'+p.id,'Comparar','compare',compare.includes(p.id)?'on':'');
 function card(p,extra=''){
  return `<article class="card ${extra}"><div class="photo"><a href="${url(p)}">${img(p.thumb,p.name)}</a>
- ${p.base>p.price?'<span class="promo">'+(extra==='special'?'-'+Math.round((1-p.price/p.base)*100)+'%':'¡En Oferta!')+'</span>':''}
  <div class="acts">${btn('quick:'+p.id,'Vista rápida','search')}${heart(p)}${comp(p)}${ok(p)?btn('add:'+p.id,'Añadir al carrito','cart'):''}</div></div>
- <div class="legend">${extra==='special'?'<small>OFERTA VIGENTE</small>':''}${link(p,p.name,'pname')}<div>${prices(p)}</div>${ok(p)?'':'<small class="out">'+(p.stock?'Mínimo no disponible':'Agotado')+'</small>'}
+ <div class="legend">${link(p,p.name,'pname')}<div>${prices(p)}</div>${ok(p)?'':'<small class="out">'+(p.stock?'Mínimo no disponible':'Agotado')+'</small>'}
  <div class="excerpt">${p.short}</div>${extra==='special'?link(p,'Ver producto    →','deal'):''}</div></article>`;
 }
 const block=(array,cls='',extra='')=>`<div class="products ${cls}">${join(array,p=>card(p,extra))}</div>`;
@@ -97,12 +106,12 @@ function home(){
  <div class="wrap home"><section>${section('COMPRA POR CATEGORIA','Encuentra rápidamente lo que buscas')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
  <div class="two">${banner(docs[6],'67405f959709d0f6','Catas & Eventos')}${banner(docs[7],'a59cf7e8efe6ba00','Canal HORECA')}</div>
  <section>${section('SELECCIONES DE LA VINITECA','Descubre vinos, espumantes y productos gourmet')}<div id="pick">${choices('pick')}</div></section>
- <section>${section('Nuestros productos con descuentos','Revisa nuestras ofertas')}${track(ids(hot),'offers','desc')}</section>
+ <section>${section('Nuestros productos con descuentos','Revisa nuestras ofertas')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
  <div class="mosaic">${banner(C[226],'07d0fd4c68234780','Ofertas')}${banner(C[162],'7b748d265d247240','Espumantes')}${banner(C[218],'64e19f74152325f1','Vinos Premium')}${banner(C[203],'114c4bc7d8dfdfb7','Gourmet')}</div>
  <section>${section('VINOS POR CATEGORÍA','Tintos, blancos, rosados, espumantes y más')}<div id="kind">${choices('kind')}</div></section>
  <section>${section('Los Mas Vendidos','Nuestros Los Mas Vendidos')}${track(ids(best),'five')}</section>
  <section>${blog()}<a class="allBlog" href="#/blog">All blogs ›</a></section></div>
- <section class="discounts"><div class="narrow"><small>PROMOCIONES REALES</small><a href="${url(C[226])}" class="allDeals">Ver todas las ofertas →</a>${section('Selección en oferta','Precios especiales calculados desde descuentos vigentes en La Viniteca.')}${block(ids([246,497,318,255]),'four','special')}</div></section>
+ <section class="discounts"><div class="narrow"><small>LA VINITECA</small><a href="${url(C[226])}" class="allDeals">Ver todas las ofertas →</a>${section('Selección en oferta','')}${block(sales.slice(0,4),'four','special')}</div></section>
  <section class="faq narrow">${section('PREGUNTAS FRECUENTES')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>`;
 }
 
@@ -162,7 +171,7 @@ const buy=p=>`<div class="buy">${ok(p)?qty(p):''}<div class="buyrow"><button typ
 function product(p,quick=false){
  const related=p.accessories.length?ids(p.accessories):D.products.filter(o=>o.id!==p.id&&ok(o)).map(o=>[o,(o.category===p.category&&o.category!==2?4:0)+['Bodega','Cepa','Color','País'].reduce((s,k,i)=>s+(o.features[k]&&o.features[k]===p.features[k]?4-i:0),0)+o.groups.filter(i=>i!==2&&p.groups.includes(i)).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12);
  const body=`<div class="detail white ${quick?'quick':''}"><div class="gallery"><button data-do="zoom:${p.id}" class="mainPic" aria-label="Ampliar imagen">${img(p.pics[0],p.name,'mainImg',true)}${ic('zoom')}</button><div class="thumbs">${join(p.pics,(src,j)=>`<button data-do="photo:${p.id}:${j}" aria-label="Foto ${j+1}">${img(src,p.name)}</button>`)}</div></div>
- <div class="info"><h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span>IMPUESTOS INCLUIDOS</span></div><div class="short">${p.short}</div>${buy(p)}
+ <div class="info"><h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span class="vn-tax">Impuestos incluidos</span></div><div class="short">${p.short}</div>${buy(p)}
  ${quick?link(p,'Ver todos los detalles →'):`${shareProduct(p)}<div class="reassure"><b>Recomendado por el 100 % (37 opiniones en Facebook)</b><p>Entrega en Lima en 24 a 48 h. Despachamos a todo el Perú.</p><p>Si llega dañado o incorrecto, avísanos dentro de las 48 h.</p><p>Precio con impuestos incluidos. Venta solo a mayores de 18 años.</p><p>Atención de lunes a sábado, de 9 a. m. a 6 p. m. Tienda en Miraflores.</p></div><div class="policies">${link(docs[3],'Política De Seguridad')}${link(docs[1],'Política De Envío')}${link(docs[1],'Política De Devolución')}</div>`}</div></div>`;
  if(quick)return body;
  return crumbs(p.name,chain(p.category))+`<div class="wrap">${body}<div class="mobileBuy"><b>${money(p.price)}</b><button class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ok(p)?'Añadir al carrito':'No disponible'}</button></div>
@@ -179,7 +188,9 @@ function comparison(){
  const products=ids(compare),keys=[...new Set(products.flatMap(p=>Object.keys(p.features)))];
  return panel('Comparar productos',products.length?`<div class="scroller"><table><thead><tr><th>Producto</th>${join(products,p=>`<td>${img(p.thumb,p.name)}${link(p)}<button data-do="compare:${p.id}">Quitar</button></td>`)}</tr></thead><tbody>${join(['Precio','Disponibilidad',...keys],k=>`<tr><th>${esc(k)}</th>${join(products,p=>`<td>${k==='Precio'?prices(p):k==='Disponibilidad'?(ok(p)?'En stock':'No disponible'):esc(p.features[k]||'—')}</td>`)}</tr>`)}</tbody></table></div>`:link(C[2],'Elige hasta 4 productos del catálogo →'));
 }
-const summaryCart=()=>`<div class="totals"><b>${count()} producto(s)</b><span>${money(total())}</span><span>Transporte</span><span>Por confirmar</span><strong>Subtotal</strong><strong>${money(total())}</strong></div>`;
+const savings=()=>Object.entries(basket).reduce((s,[id,n])=>s+Math.max(0,P[id].base-P[id].price)*n,0);
+const savingsLine=()=>savings()?'<div class="vn-saving-total">Ahorro en productos <b class="vn-cart-save">'+VN.soles(savings())+'</b></div>':'';
+const summaryCart=()=>savingsLine()+`<div class="totals"><b>${count()} producto(s)</b><span>${money(total())}</span><span>Transporte</span><span>Por confirmar</span><strong>Subtotal</strong><strong>${money(total())}</strong></div>`;
 function cart(){
  if(!count())return panel('Carrito de compras','<p>No hay más artículos en su carrito.</p>'+link(C[2],'Continuar comprando','cta'));
  return crumbs('Carrito de compras')+`<div class="wrap cart"><div class="white content"><h1>Carrito de compras</h1>${join(ids(Object.keys(basket)),p=>`<div class="line"><a href="${url(p)}">${img(p.thumb,p.name)}</a><div>${link(p)}<p>${prices(p)}</p></div>${qty(p,true)}<b>${money(basket[p.id]*p.price)}</b>${btn('remove:'+p.id,'Quitar producto','close')}</div>`)}${link(C[2],'‹ Continuar comprando','back')}</div>
