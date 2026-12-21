@@ -1386,3 +1386,20 @@ header,.vn14-oferta,.v-trust.trust,.foot,.vn-ventas,.footrow{
 }
 @media(max-width:700px){body::after{border-width:1px;box-shadow:inset 0 0 5px color-mix(in srgb,var(--vn-led-site-a) 23%,transparent)}}
 @media(prefers-reduced-motion: reduce){:root,:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame{animation:none}}
+
+/* Separaciones interiores de ancho completo: productos/reseñas y cada módulo principal. */
+.vn-led-separador{
+ display:block;width:100%;height:3px;margin:0;padding:0;
+ background:var(--vn-led-site-trace);
+ position:relative;z-index:2;pointer-events:none;
+ box-shadow:0 0 8px color-mix(in srgb,var(--vn-led-site-a) 62%,transparent),0 0 5px color-mix(in srgb,var(--vn-led-site-c) 52%,transparent);
+}
+.vn-led-separador::after{
+ content:"";position:absolute;inset:1px 0 0;
+ background:var(--vn-led-site-trace);opacity:.6;filter:blur(2px);pointer-events:none;
+}
+.v-trust.trust{border-top:3px solid transparent;border-bottom-width:3px;border-image:var(--vn-led-site-trace) 1}
+.promises{border-top:3px solid transparent;border-image:var(--vn-led-site-trace) 1;box-shadow:0 -1px 8px color-mix(in srgb,var(--vn-led-site-a) 36%,transparent)}
+/* Separadores finos ya existentes entre preguntas, visibles sin recuadros. */
+.v12-faq details{border-bottom:1px solid transparent;border-image:var(--vn-led-site-trace) 1}
+@media(max-width:700px){.vn-led-separador{height:2px}.v-trust.trust,.promises{border-top-width:2px}.v-trust.trust{border-bottom-width:2px}}

@@ -691,13 +691,14 @@ function categorias12(){
 function portadaVenta12(){
  const destacados=[68,100,125,270].map(id=>P[id]).filter(p=>p&&ok(p));
  const editorial=mapa7.filas.find(f=>f.texto&&f.medios.some(m=>m.foto));
+ const separador='<div class="vn-led-separador" aria-hidden="true"></div>';
  return `<div class="v12-aviso"><a href="${url(docs[1])}">Envíos a todo el Perú &nbsp; · &nbsp; Lima de 24 a 48 h</a></div>${cronometro14()}${portada7()}${confianza7()}
  <section class="v12-destacados v12-contenedor"><div class="v12-titulo"><span>UNA SELECCIÓN PARA TI</span><h2>Encuentra tu próxima botella</h2></div><div class="v12-grid">${join(destacados,destacar12)}</div><div class="v12-centro"><a class="v12-outline" href="${url(C[2])}">Ver todo el catálogo →</a></div></section>
- ${experiencias12()}${categorias12()}${reels7()}
+ ${separador}${experiencias12()}${separador}${categorias12()}${separador}${reels7()}${separador}
  <section class="v12-relato v12-contenedor"><div class="v12-relato-texto"><span>LA VINITECA · MIRAFLORES</span><h2>Una buena botella empieza con una buena recomendación</h2><p>Explora nuestra selección de vinos, espumantes y destilados. Si necesitas ayuda para elegir, nuestro equipo te acompaña.</p><a href="/asesoria.html" class="v12-cta">Recibir asesoría →</a></div><div class="v12-relato-imagen">${editorial?img(editorial.medios.find(m=>m.foto).foto,'Fotografía compartida por un visitante de La Viniteca'):''}<small>Fotografía compartida en Google</small></div></section>
- <section class="v12-blog v12-contenedor"><div class="v12-titulo"><span>PARA SEGUIR DESCUBRIENDO</span><h2>Desde nuestra cava</h2></div>${blog()}<div class="v12-centro"><a class="v12-outline" href="#/blog">Leer el blog →</a></div></section>
- <section class="faq narrow v12-faq">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>
- <section class="v12-contacto v12-contenedor"><div><span>ESTAMOS PARA AYUDARTE</span><h2>Encuentra la botella ideal</h2><p>Escríbenos y te ayudamos a elegir.</p></div><a href="https://wa.me/${esc(D.whatsapp)}" target="_blank" rel="noopener noreferrer" class="v12-cta">Hablar con La Viniteca ↗</a></section>`;
+ ${separador}<section class="v12-blog v12-contenedor"><div class="v12-titulo"><span>PARA SEGUIR DESCUBRIENDO</span><h2>Desde nuestra cava</h2></div>${blog()}<div class="v12-centro"><a class="v12-outline" href="#/blog">Leer el blog →</a></div></section>
+ ${separador}<section class="faq narrow v12-faq">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>
+ ${separador}<section class="v12-contacto v12-contenedor"><div><span>ESTAMOS PARA AYUDARTE</span><h2>Encuentra la botella ideal</h2><p>Escríbenos y te ayudamos a elegir.</p></div><a href="https://wa.me/${esc(D.whatsapp)}" target="_blank" rel="noopener noreferrer" class="v12-cta">Hablar con La Viniteca ↗</a></section>`;
 }
 
 // Campaña de muestra: fecha absoluta de Perú, nunca reinicia por visitante.
