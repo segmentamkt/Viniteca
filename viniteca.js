@@ -112,7 +112,7 @@ function card(p,extra=''){
  return `<article class="card ${extra}${insignia.clase}"><div class="photo"><a href="${url(p)}">${img(p.thumb,p.name)}</a>
  <div class="acts">${btn('quick:'+p.id,'Vista rápida','search')}${heart(p)}${comp(p)}${ok(p)?btn('add:'+p.id,'Añadir al carrito','cart'):''}</div></div>
  <div class="legend">${insignia.sello}${link(p,p.name,'pname')}<div>${prices(p)}</div>${ok(p)?'':'<small class="out">'+(p.stock?'Mínimo no disponible':'Agotado')+'</small>'}
- <div class="excerpt">${p.short}</div>${extra==='special'?link(p,'Ver producto    →','deal'):''}</div></article>`;
+ <div class="excerpt">${p.short}</div>${compra14(p,'vn14-card-buy')}${extra==='special'?link(p,'Ver producto    →','deal'):''}</div></article>`;
 }
 const block=(array,cls='',extra='')=>`<div class="products ${cls}">${join(array,p=>card(p,extra))}</div>`;
 const track=(arr,cls='',extra='')=>`<div class="trackWrap">${shift()}<div class="track ${cls}">${join(arr,p=>card(p,extra))}</div></div>`;
@@ -194,7 +194,7 @@ const play7='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"
 const icon7=(path)=>`<svg width="25" height="25" class="v-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const num7=n=>String(n).padStart(2,'0');
 const textoInicial11='Selecciones para celebrar, regalar y disfrutar. Entrega en Lima en 24 a 48 h y despacho a todo el Perú.';
-const heroFoto7=v=>v.pic==='imagenes/0fe0f018c5d1e654.PNG'?'assets/portada-v11.jpg':v.pic;
+const heroFoto7=v=>v.pic==='imagenes/0fe0f018c5d1e654.PNG'?'assets/portada-v14.jpg':v.pic;
 const heroNombre7=v=>{
   const s=esc(v.name),cortes=['para cada ocasión','para tu parrilla','para compartir y regalar'];
   const linea=cortes.find(x=>s.endsWith(x));
@@ -203,14 +203,15 @@ const heroNombre7=v=>{
 const destino7=v=>v.url==='/10-vinos-y-espumantes'?url(C[10]):url(v);
 function portada7(){
   const pie=['Miraflores, Lima','San Marzano · Puglia','La despensa italiana'];
+  const oferta=j=>j===0?P[596]:j===1?P[68]:null;
   return `<section class="hero v-hero" aria-roledescription="carrusel" aria-label="Selección de portada">
   ${join(D.slides,(v,j)=>`<div class="slide ${j===hero?'show':''}" aria-hidden="${j!==hero}" ${j===hero?'':'inert'}>
    ${img(heroFoto7(v),'','v-cava',j===hero)}
    <div class="overlay"><div class="v-kicker">${pie[j]||'La Viniteca'}</div>
-   <h2>${heroNombre7(v)}</h2>${v.desc&&v.desc!==textoInicial11?`<p>${esc(v.desc)}</p>`:''}
-   <div class="v-links"><a href="${destino7(v)}" class="cta">${esc(v.button)}</a>
-   ${!j&&P[68]&&heroFoto7(v)==='assets/portada-v11.jpg'?`<a class="v-under" href="${url(P[68])}">Descubrir Il Pumo</a>`:''}</div>
-   </div></div>`)}
+   <h2>${heroNombre7(v)}</h2>${v.desc?`<p>${esc(v.desc)}</p>`:''}
+   <div class="v-links"><a href="${destino7(v)}" class="cta">${esc(v.button)} <span aria-hidden="true">→</span></a>
+   <a class="v-under" href="${url(C[2])}">Ver catálogo</a></div>
+   </div>${oferta(j)&&ok(oferta(j))?`<div class="vn14-hero-ficha"><a href="${url(oferta(j))}">${img(oferta(j).thumb,oferta(j).name,'',j===hero)}</a><div><a class="vn14-hero-nombre" href="${url(oferta(j))}">${esc(oferta(j).name)}</a>${prices(oferta(j))}${compra14(oferta(j),'vn14-hero-buy')}</div></div>`:''}</div>`)}
    <div class="v-hnav">${btn('left:hero','Portada anterior','prev')}<div class="dots">${join(D.slides,(v,j)=>`<button data-do="slide:${j}" aria-label="Ver ${esc(v.name)}" aria-pressed="${j===hero}" class="${j===hero?'sel':''}"></button>`)}</div>${btn('right:hero','Portada siguiente','next')}</div></section>`;
 }
 function confianza7(){
@@ -676,7 +677,7 @@ function sugerenciasCarrito(){const p=ids(Object.keys(basket)).find(q=>q&&oferta
 function destacar12(p){
  if(!p)return '';
  const ori=VNO.origen(p.features.País,p.thumb);
- return `<article class="v12-producto"><a class="v12-producto-foto ${ori.clase}" href="${url(p)}">${ori.sello}${img(p.thumb,p.name)}</a><div class="v12-producto-cuerpo"><a href="${url(p)}" class="v12-nombre">${esc(p.name)}</a><p class="v12-producto-dato">${esc([p.features.Cepa,p.features.País,p.features.Tamaño].filter(Boolean).join(' · '))}</p>${prices(p)}<div class="v12-producto-accion">${ok(p)?`<button type="button" data-do="add:${p.id}">Añadir al carrito</button>`:`<span>No disponible</span>`}<a href="${url(p)}" aria-label="Ver detalles de ${esc(p.name)}">Ver detalles</a></div></div></article>`;
+ return `<article class="v12-producto${ori.clase}"><a class="v12-producto-foto" href="${url(p)}">${ori.sello}${img(p.thumb,p.name)}</a><div class="v12-producto-cuerpo"><a href="${url(p)}" class="v12-nombre">${esc(p.name)}</a><p class="v12-producto-dato">${esc([p.features.Cepa,p.features.País,p.features.Tamaño].filter(Boolean).join(' · '))}</p>${prices(p)}<div class="v12-producto-accion">${ok(p)?`${compra14(p)}<button type="button" class="vn14-add" data-do="add:${p.id}" aria-label="Añadir ${esc(p.name)} al carrito">${ic('cart')}</button>`:`<span>No disponible</span>`}<a href="${url(p)}" aria-label="Ver detalles de ${esc(p.name)}">Ver detalles</a></div></div></article>`;
 }
 function experiencias12(){
  const conFoto=mapa7.filas.filter(f=>f.texto&&f.medios.some(m=>m.foto));
@@ -688,16 +689,99 @@ function categorias12(){
  return `<section class="v12-categorias v12-contenedor"><div class="v12-titulo"><span>ENCUENTRA TU PRÓXIMA BOTELLA</span><h2>Explora por estilo</h2></div><div class="v12-categoria-grid">${join(items,([id,n,desc,pid])=>C[id]&&P[pid]?`<a href="${url(C[id])}" class="v12-categoria"><div><h3>${n}</h3><p>${desc}</p><span>Ver ${n.toLowerCase()} ↗</span></div>${img(P[pid].thumb,n)}</a>`:'')}</div></section>`;
 }
 function portadaVenta12(){
- const destacados=[68,270,163,260].map(id=>P[id]).filter(p=>p&&ok(p));
+ const destacados=[68,100,125,270].map(id=>P[id]).filter(p=>p&&ok(p));
  const editorial=mapa7.filas.find(f=>f.texto&&f.medios.some(m=>m.foto));
- return `<div class="v12-aviso"><a href="${url(docs[1])}">Envíos a todo el Perú &nbsp; · &nbsp; Lima de 24 a 48 h</a></div>${portada7()}${confianza7()}
- <section class="v12-destacados v12-contenedor"><div class="v12-titulo"><span>UNA SELECCIÓN PARA TI</span><h2>Descubre La Viniteca</h2><p>Vinos, destilados y sabores para compartir</p></div><div class="v12-grid">${join(destacados,destacar12)}</div><div class="v12-centro"><a class="v12-outline" href="${url(C[2])}">Ver todo el catálogo →</a></div></section>
+ return `<div class="v12-aviso"><a href="${url(docs[1])}">Envíos a todo el Perú &nbsp; · &nbsp; Lima de 24 a 48 h</a></div>${cronometro14()}${portada7()}${confianza7()}
+ <section class="v12-destacados v12-contenedor"><div class="v12-titulo"><span>UNA SELECCIÓN PARA TI</span><h2>Encuentra tu próxima botella</h2></div><div class="v12-grid">${join(destacados,destacar12)}</div><div class="v12-centro"><a class="v12-outline" href="${url(C[2])}">Ver todo el catálogo →</a></div></section>
  ${experiencias12()}${categorias12()}${reels7()}
  <section class="v12-relato v12-contenedor"><div class="v12-relato-texto"><span>LA VINITECA · MIRAFLORES</span><h2>Una buena botella empieza con una buena recomendación</h2><p>Explora nuestra selección de vinos, espumantes y destilados. Si necesitas ayuda para elegir, nuestro equipo te acompaña.</p><a href="/asesoria.html" class="v12-cta">Recibir asesoría →</a></div><div class="v12-relato-imagen">${editorial?img(editorial.medios.find(m=>m.foto).foto,'Fotografía compartida por un visitante de La Viniteca'):''}<small>Fotografía compartida en Google</small></div></section>
  <section class="v12-blog v12-contenedor"><div class="v12-titulo"><span>PARA SEGUIR DESCUBRIENDO</span><h2>Desde nuestra cava</h2></div>${blog()}<div class="v12-centro"><a class="v12-outline" href="#/blog">Leer el blog →</a></div></section>
  <section class="faq narrow v12-faq">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>
  <section class="v12-contacto v12-contenedor"><div><span>ESTAMOS PARA AYUDARTE</span><h2>Encuentra la botella ideal</h2><p>Escríbenos y te ayudamos a elegir.</p></div><a href="https://wa.me/${esc(D.whatsapp)}" target="_blank" rel="noopener noreferrer" class="v12-cta">Hablar con La Viniteca ↗</a></section>`;
 }
+
+// Campaña de muestra: fecha absoluta de Perú, nunca reinicia por visitante.
+const cierre14Fin=Date.parse('2026-12-31T23:59:59-05:00');
+const cierre14Propuesto=false;
+const precio14=p=>p&&p.base>p.price&&ok(p);
+const oferta14=()=>[P[68],P[596],P[270],...sales].find(p=>precio14(p));
+function cronometro14(){
+ const p=oferta14();
+ if(!p||Date.now()>=cierre14Fin)return '';
+ return `<section class="vn14-oferta" aria-label="Campaña de fin de año"><div class="vn14-oferta-inner">
+ <a href="${url(p)}" class="vn14-oferta-producto">${img(p.thumb,p.name)}<div><span class="vn14-etiqueta">-${Math.floor((p.base-p.price)/p.base*100)}%</span><b>${esc(p.name)}</b><div><del>${money(p.base)}</del> <strong>${money(p.price)}</strong></div></div></a>
+ <div class="vn14-oferta-timer"><div class="vn14-fecha">${cierre14Propuesto?'Fecha propuesta de campaña':'La campaña termina'} · 31 DIC · 11:59 P. M. (PERÚ)</div><div class="vn14-reloj" role="timer" aria-label="Tiempo restante">${join(['Días','Horas','Minutos','Segundos'],(n,i)=>`<div><strong data-vn14-tiempo="${i}">00</strong><small>${n}</small></div>`)}</div></div>
+ <button type="button" class="vn14-oferta-cta" data-buy14="${p.id}">Comprar ahora <span aria-hidden="true">→</span></button></div></section>`;
+}
+function actualizar14(){
+ const el=$('.vn14-oferta');
+ if(!el)return;
+ const restante=Math.max(0,Math.ceil((cierre14Fin-Date.now())/1000));
+ if(!restante){el.remove();return}
+ const ns=[Math.floor(restante/86400),Math.floor(restante/3600)%24,Math.floor(restante/60)%60,restante%60];
+ for(const n of $$('[data-vn14-tiempo]')){const s=String(ns[Number(n.dataset.vn14Tiempo)]).padStart(2,'0');if(n.textContent!==s)n.textContent=s}
+}
+setInterval(actualizar14,1000);
+function compra14(p,clase='vn14-comprar',titulo='Comprar ahora'){
+ return ok(p)?`<button class="${clase}" type="button" data-buy14="${p.id}">${titulo}</button>`:'';
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-buy14]');if(!b)return;
+ const p=P[Number(b.dataset.buy14)];if(!p)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ const q=b.closest('.buy')?.querySelector('[data-quantity]');
+ const n=q?Number(q.value):minQ(p);
+ if(!put(p.id,n)){modal('<h2>Revisa las unidades</h2><p>La cantidad seleccionada supera las existencias disponibles o el mínimo del producto.</p><a class="cta" href="#/carrito">Ver carrito</a>');return}
+ trackCommerce('AddToCart',[[p.id,n]]);navTo('#/pedido');
+},true);
+function compraResumen14(lines){
+ return `<div class="vn14-resumen-lista">${join(lines,p=>`<div class="vn14-resumen-producto"><a href="${url(p)}">${img(p.thumb,p.name)}</a><div><a href="${url(p)}">${esc(p.name)}</a><small>${basket[p.id]} × ${money(p.price)}</small></div><strong>${money(p.price*basket[p.id])}</strong></div>`)}</div><div class="vn14-totales"><span>Precio anterior</span><span>${money(total()+savings())}</span><span>Ahorro en productos</span><strong class="vn14-ahorro">− ${money(savings())}</strong>${discount()?'<span>Cupón '+esc(code)+'</span><strong class="vn14-ahorro">− '+money(discount())+'</strong>':''}<span>Envío</span><span>Por confirmar</span><b class="vn14-subtotal">Subtotal</b><b class="vn14-subtotal">${money(fullTotal())}</b></div>`;
+}
+const contacto14={nombre:'',telefono:'',ciudad:'',direccion:'',forma:'domicilio',nota:''};
+function checkout14(){
+ if(!count())return cart();
+ const lines=ids(Object.keys(basket));
+ const oficial=lines.every(p=>!p.own)&&!discount();
+ const val=k=>esc(contacto14[k]||'');
+ return crumbs('Finalizar compra')+`<div class="wrap cart vn14-checkout"><div class="white content vn14-checkout-main">
+ <a class="vn14-volver" href="#/carrito">‹ Volver al carrito</a>
+ <h1>Finaliza tu pedido</h1>
+ <p class="vn14-ayuda">Sin crear una cuenta. Completa tus datos para que La Viniteca confirme la entrega y el pago.</p>
+ <form id="vn14-datos" class="vn14-form" autocomplete="on">
+ <fieldset><legend><span>1</span> Datos de contacto</legend><div class="vn14-form-grid">
+ <label>Nombre completo<input name="nombre" autocomplete="name" value="${val('nombre')}" required></label>
+ <label>WhatsApp / teléfono<input name="telefono" type="tel" autocomplete="tel" value="${val('telefono')}" required></label></div></fieldset>
+ <fieldset><legend><span>2</span> Entrega</legend><div class="vn14-choice"><label><input type="radio" name="forma" value="domicilio" ${contacto14.forma!=='retiro'?'checked':''}> Envío a domicilio</label><label><input type="radio" name="forma" value="retiro" ${contacto14.forma==='retiro'?'checked':''}> Consultar retiro en tienda</label></div>
+ <div id="vn14-envio" class="vn14-form-grid" ${contacto14.forma==='retiro'?'hidden':''}>
+ <label>Ciudad y distrito<input name="ciudad" autocomplete="address-level2" value="${val('ciudad')}" ${contacto14.forma==='retiro'?'':'required'}></label>
+ <label>Dirección de entrega<input name="direccion" autocomplete="street-address" value="${val('direccion')}" ${contacto14.forma==='retiro'?'':'required'}></label></div>
+ <label>Indicaciones adicionales (opcional)<textarea name="nota" rows="2">${val('nota')}</textarea></label></fieldset>
+ <fieldset><legend><span>3</span> Pago y confirmación</legend><div class="vn14-canal"><b>Confirmación por WhatsApp</b><p>Valida disponibilidad, costo de envío y método de pago con el equipo. No se realiza ningún cobro aquí.</p></div>
+ <a class="cta vn14-confirmar" data-contact="wa" href="${esc(whatsapp())}" target="_blank" rel="noopener noreferrer">Confirmar pedido por WhatsApp ↗</a>
+ <small class="vn14-ayuda">Al continuar, se abre un mensaje con tu pedido y los datos que ingresaste. Tú decides si lo envías.</small>
+ </fieldset></form>
+ ${oficial?`<details class="vn14-pago-oficial"><summary>¿Prefieres pagar en la tienda oficial?</summary><p>Abre los productos en la tienda oficial y arma tu carrito allí. Este carrito no se transfiere automáticamente.</p>${join(lines,p=>`<a class="shopProduct" href="${esc(official(p))}" target="_blank" rel="noopener noreferrer" data-contact="shop">${img(p.thumb,p.name)}<span>${basket[p.id]} × ${esc(p.name)}</span><b>Ir a tienda ↗</b></a>`)}</details>`:''}
+ </div><aside class="white content vn14-checkout-summary"><h2>Resumen del pedido</h2>${compraResumen14(lines)}<p class="vn14-ayuda">El total final se confirma con el envío y el método de pago. Venta solo a mayores de 18 años.</p><a href="#/carrito" class="vn14-editar">Editar pedido</a><div class="vn14-seguridad"><b>¿Necesitas ayuda?</b><a href="/asesoria.html">Hablar con nuestro equipo →</a></div></aside></div>`;
+}
+function datos14(form){
+ if(!form)return;
+ for(const [k,v] of new FormData(form))if(k in contacto14)contacto14[k]=String(v).trim();
+ const retiro=contacto14.forma==='retiro';
+ const envio=form.querySelector('#vn14-envio');
+ envio.hidden=retiro;
+ for(const input of envio.querySelectorAll('input')){input.required=!retiro;input.disabled=retiro}
+}
+document.addEventListener('input',ev=>{const f=ev.target.closest('#vn14-datos');if(f)datos14(f)});
+document.addEventListener('change',ev=>{const f=ev.target.closest('#vn14-datos');if(f)datos14(f)});
+document.addEventListener('submit',ev=>{if(ev.target.id==='vn14-datos'){ev.preventDefault();ev.target.querySelector('.vn14-confirmar')?.click()}});
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('.vn14-confirmar');if(!a)return;
+ const f=a.closest('form');datos14(f);
+ if(!f.reportValidity()){ev.preventDefault();ev.stopImmediatePropagation();return}
+ const base=new URL(whatsapp());
+ const info=['','Datos del pedido:','Nombre: '+contacto14.nombre,'Teléfono: '+contacto14.telefono,'Entrega: '+(contacto14.forma==='retiro'?'Consultar retiro en tienda':'Envío a domicilio'),...(contacto14.forma==='retiro'?[]:['Ciudad y distrito: '+contacto14.ciudad,'Dirección: '+contacto14.direccion]),...(contacto14.nota?['Indicaciones: '+contacto14.nota]:[])].join('\n');
+ base.searchParams.set('text',base.searchParams.get('text')+info);a.href=base.toString();
+},true);
 
 function home(){return portadaVenta12()}
 
@@ -752,7 +836,7 @@ function listing(c,list,title){
 const dataSheet=p=>`<dl>${join(Object.entries({...p.features,...(p.ref?{Referencia:p.ref}:{})}),([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)}</dl>`;
 const attributes=p=>`<div class="attrs">${join(['País','Cepa','Añada','Alcohol'].filter(k=>p.features[k]&&(k!=='Añada'||!p.name.match(/\b(?:19|20)\d{2}\b/)||p.name.includes(String(p.features[k])))),k=>`<div><small>${k}</small>${esc(p.features[k])}</div>`)}</div>`;
 const qty=(p,cart=false)=>`<div class="qty"><span>CANTIDAD</span><input aria-label="Cantidad de ${esc(p.name)}" type="number" value="${cart?basket[p.id]:minQ(p)}" min="${minQ(p)}" max="${p.stock}" data-quantity="${p.id}" data-cart="${cart}"><button data-do="qty:-1" aria-label="Restar una unidad">−</button><button data-do="qty:1" aria-label="Sumar una unidad">+</button></div>`;
-const buy=p=>`<div class="buy">${ok(p)?qty(p):''}<div class="buyrow"><button type="button" class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ic('cart')} ${ok(p)?'Añadir al carrito':p.stock?'Mínimo no disponible':'Agotado'}</button>${heart(p)}${comp(p)}</div></div>
+const buy=p=>`<div class="buy">${ok(p)?qty(p):''}<div class="buyrow"><button type="button" class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ic('cart')} ${ok(p)?'Añadir al carrito':p.stock?'Mínimo no disponible':'Agotado'}</button>${heart(p)}${comp(p)}</div>${compra14(p,"vn14-buydetail")}</div>
  <div class="stock">${ok(p)?'En stock · '+p.stock+' disponibles':p.stock?'Solo hay '+p.stock+' unidades. Compra mínima de '+p.min+'.':'Sin existencias'}</div>`;
 function product(p,quick=false){
  const related=p.accessories.length?ids(p.accessories):D.products.filter(o=>o.id!==p.id&&ok(o)).map(o=>[o,(o.category===p.category&&o.category!==2?4:0)+['Bodega','Cepa','Color','País'].reduce((s,k,i)=>s+(o.features[k]&&o.features[k]===p.features[k]?4-i:0),0)+o.groups.filter(i=>i!==2&&p.groups.includes(i)).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12);
@@ -808,16 +892,7 @@ function whatsapp(){
  const lines=['Hola La Viniteca, quiero confirmar este pedido',...Object.entries(basket).map(([i,n])=>n+' × '+P[i].name+' — '+money(P[i].price*n)),...(discount()?['Cupón '+code+' − '+money(discount())]:[]),'Subtotal referencial de '+money(fullTotal()),'¿Me confirman disponibilidad y envío?'];
  return 'https://wa.me/'+D.whatsapp+'?text='+encodeURIComponent(lines.join('\n'))
 }
-function checkout(){
- if(!count())return cart();
- const lines=ids(Object.keys(basket));
- if(lines.some(p=>p.own)||discount())return crumbs('Finalizar compra')+`<div class="wrap cart"><div class="white content"><h1>Confirmar por WhatsApp</h1><p>Este pedido incluye un precio especial, un cupón o una referencia exclusiva de esta tienda. Confirma el total y la entrega con La Viniteca.</p>${join(lines,p=>`<div class="shopProduct">${img(p.thumb,p.name)}<span>${basket[p.id]} × ${esc(p.name)}</span><b>${money(p.price*basket[p.id])}</b></div>`)}<a class="cta" data-contact="wa" href="${esc(whatsapp())}" target="_blank" rel="noopener noreferrer">Preparar pedido en WhatsApp ↗</a></div><div class="white content">${summaryCart()}<a href="#/carrito">‹ Volver al carrito</a><p>Venta solo a mayores de 18 años.</p></div></div>`;
- return crumbs('Finalizar compra')+`<div class="wrap cart"><div class="white content"><h1>Finalizar compra</h1>
- <h3>Comprar en La Viniteca</h3><p>Abre cada producto en la tienda oficial, selecciona las unidades y completa el pago allí. El carrito de esta página se guarda por separado.</p>
- ${join(lines,p=>`<a class="shopProduct" href="${esc(official(p))}" target="_blank" rel="noopener noreferrer" data-contact="shop">${img(p.thumb,p.name)}<span>${basket[p.id]} × ${esc(p.name)}</span><b>Ver en la tienda ↗</b></a>`)}
- <p>Para coordinar todo el pedido en un solo mensaje, usa WhatsApp.</p><a class="cta" data-contact="wa" href="${esc(whatsapp())}" target="_blank" rel="noopener noreferrer">Preparar pedido en WhatsApp ↗</a>
- </div><div class="white content">${summaryCart()}<a href="#/carrito">‹ Volver al carrito</a><p class="local">Precio, disponibilidad y transporte sujetos a confirmación en la tienda oficial. Venta solo a mayores de 18 años.</p><a class="deal" href="/asesoria.html">Pedir ayuda a SIRA →</a></div></div>`;
-}
+function checkout(){return checkout14()}
 function trackCommerce(event,entries){
  if(typeof window.fbq!=='function')return;
  const contents=entries.map(([id,n])=>({id:'ps-'+id,quantity:n,item_price:P[id].price/100}));
@@ -870,7 +945,7 @@ function render(top=true){
  const [n,body,meta]=resolvePage();
  document.title=n.includes('Viniteca')?n:n+' | La Viniteca';
  $('meta[name="description"]').content=meta||n;
- desmontar10();main.innerHTML=body;montar10();
+ desmontar10();main.innerHTML=body;montar10();actualizar14();
  if(top)window.scrollTo(0,0);
  const page=route()[0];
  const match=page.match(/\/(\d+)-[^/]+\.html$/);
