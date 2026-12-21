@@ -65,7 +65,7 @@ const reviewQuotes=[['La viniteca tiene una Excelente atención','Angie C.'],['E
 const faq=[['¿Realizan envíos fuera de Lima?','Sí. Realizamos despachos desde Miraflores hacia todo el Perú.'],['¿Cómo confirmo la cobertura de mi zona?','Consulta las condiciones aplicables durante el proceso de compra o contáctanos antes de confirmar tu pedido.'],['¿Qué medios de pago puedo usar?','Las opciones disponibles se muestran en el checkout al finalizar tu compra.'],['¿Cómo hago un pedido?','Elige tus productos, agrégalos al carrito y completa tus datos de entrega y pago en el checkout.'],['¿Cómo consulto el estado de mi pedido?','Escríbenos a pedidos@viniteca.pe o llámanos al (511) 240-7095 / 902-751439.'],['¿Cuál es el horario de atención?','Atendemos de lunes a sábado, de 9:00 a.m. a 6:00 p.m.']];
 const footer=()=>`<div class="promises"><div class="wrap"><div><b>PAGO SEGURO</b>El pago se realiza en la tienda oficial de La Viniteca.</div><div><b>ENVÍOS A TODO EL PERÚ</b>Despachos desde Miraflores hacia todo el Perú.</div><div><b>ATENCIÓN PERSONALIZADA</b>Escríbenos de lunes a sábado, de 9:00 a.m. a 6:00 p.m.</div></div></div>
  <div class="foot"><div class="wrap footrow"><div><h3>LA VINITECA</h3>${link(docs[4],'Quiénes Somos')}<a href="#/tiendas">Nuestra Tienda</a>Teléf: (511)240-7095 / 902-751439<br>Email: pedidos@viniteca.pe
- <div class="social"><a href="https://www.instagram.com/laviniteca.pe/" target="_blank" rel="noopener noreferrer">${img(art('1dfdfa91c8bfcd51'),'Instagram')}</a><a href="/asesoria.html">Consultar con SIRA</a></div></div>
+ <div class="social"><a href="#/videos">Videos</a><a href="#/opiniones">Opiniones</a></div><div class="social"><a href="https://www.instagram.com/laviniteca.pe/" target="_blank" rel="noopener noreferrer">${img(art('1dfdfa91c8bfcd51'),'Instagram')}</a><a href="/asesoria.html">Consultar con SIRA</a></div></div>
  <div><h3>SERVICIOS</h3>${link(docs[6])}${link(docs[7],'Canal HORECA')}${link(docs[8],'Servicios a Empresas')}<a href="#/content/10-por-mayor">Por Mayor</a></div>
  <div><h3>AYUDA AL CLIENTE</h3>${link(docs[1])}${link(docs[3])}${link(docs[2],'Términos Legales')}<a href="mailto:pedidos@viniteca.pe">Atención de reclamos</a></div>
  <div><h3>ATENCIÓN PERSONALIZADA</h3><a href="/asesoria.html">Hablar con SIRA</a><a href="https://wa.me/${D.whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://viniteca.com.pe/" target="_blank" rel="noopener noreferrer">Tienda oficial ↗</a></div></div>
@@ -79,10 +79,48 @@ const newItems=[...D.products].sort((a,b)=>b.added.localeCompare(a.added)||b.id-
 const tabRows={pick:[['VINOS DESTACADOS',ids(featured)],['NUEVOS PRODUCTOS',newItems],['OFERTAS',sales]],kind:[12,11,13,162,14,182,203].map(i=>[({14:'Generosos',162:'Espumantes',182:'Destilados'})[i]||C[i].name,ids(C[i].items)])};
 const heart=p=>btn('fav:'+p.id,'Favoritos','heart',fav.includes(p.id)?'on':'');
 const comp=p=>btn('compare:'+p.id,'Comparar','compare',compare.includes(p.id)?'on':'');
+const VNO=(function crearDistintivo(){
+  const paises = {
+    it:'Italia', fr:'Francia', pe:'Perú', ar:'Argentina', pt:'Portugal', us:'Estados Unidos'
+  };
+  const alias = {usa:'us', eeuu:'us', estadosunidosdeamerica:'us', unitedstates:'us', italy:'it', france:'fr'};
+  const clave = s => s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+  const indices = new Map(Object.entries(alias));
+  for(const [k,pais] of Object.entries(paises)){
+    indices.set(k,k);
+    indices.set(clave(pais),k);
+  }
+  const paisesDe = valor => [...new Set(String(valor||'').split(/\s*(?:\/|,|;|\||\+|·)\s*/).map(v=>v.trim()).filter(Boolean))];
+  // Fotos originales con bandera impresa. Una foto nueva recibe su propia insignia.
+  const impresas={
+    it:new Set([25,37,38,39,71,72,73,75,76,77,79,80,81,83,84,85,92,93,105,106,109,111,112,115,132,133,134,136,137,138,139,140,141,142,143,144,145,146,148,149,150,151,152,153,155,167,168,169,170,171,173,174,238,303,305,307,316,317,319,323,349,351,353,356,357,358,360,361,624,626,628,630,632,633,635,637,639,641,643,645,647,649,659,661,663,683,697,703,705,707,709,711,713,715,719,721,723,727,731,734,737,741,751,755,757,759,763,802,805,824,825,827,829,831,834,843,845,849,853,855,859,861,863,865,875,887,889,892,910,912,916,920,922,964,973,974,975,976,977,978,979,980,982,983,984,985,1041,1046,1058,1059,1060,1061,1062,1063,1064,1065,1066,1067,1068,1069,1070,1071,1073,1075,1077,1080,1081,1083,1090,1094,1102,1103,1106,1107,1108,1109,1130,1132,1135]),
+    fr:new Set([24,40,41,58,59,68,69,87,90,95,119,129,271,290,620,781,785,787,789,791,793,965,966,967,968,969,970,972,1092,1126,1127,1128]),
+    ar:new Set([44,45,104,113,252,276,277,284,287,549,553,559,561,563,564,566,568,570,572,820,1131]),
+    pe:new Set([47,48,116,126,161,162,163,164,1115,1116,1117,1118,1119,1120,1121,1122,1123,1124,1125]),
+    pt:new Set([31,123]),
+    us:new Set([89,97,100,101,102,255,1089])
+  };
+  function origen(valor,foto){
+    const codigos = [...new Set(paisesDe(valor).map(pais=>indices.get(clave(pais))))];
+    // No mostrar una bandera única para un pack cuyo segundo origen se desconoce.
+    if(!codigos.length || codigos.includes(undefined))return {clase:'',sello:'',nombre:''};
+    const nombres=codigos.map(c=>paises[c]);
+    const nombre=nombres.join(' · ');
+    const referencia=/^\/?(?:mini|fotos)\/(\d+)(?:-home_default)?\.(?:png|jpg|webp)$/i.exec(foto||'');
+    const impresa=codigos.length===1 && !!referencia && impresas[codigos[0]].has(Number(referencia[1]));
+    const banderas=impresa?'':codigos.map(c=>'<i class="vn-flag vn-flag-'+c+'" aria-hidden="true"></i>').join('');
+    const texto=codigos.length>1?codigos.length+' países':codigos[0]==='us'?'EE. UU.':nombre;
+    const clase=' vn-frame vn-pais-'+codigos.join('-')+(codigos.length>1?' vn-varios':impresa?' vn-impresa':'');
+    const sello='<span class="vn-origin" role="img" aria-label="Origen: '+nombre+'" title="'+nombre+'">'+banderas+'<span>'+texto+'</span></span>';
+    return {clase,sello,nombre,banderas,impresa};
+  }
+  return {origen,paisesDe};
+})();
 function card(p,extra=''){
- return `<article class="card ${extra}"><div class="photo"><a href="${url(p)}">${img(p.thumb,p.name)}</a>
+ const insignia=VNO.origen(p.features.País,p.thumb);
+ return `<article class="card ${extra}${insignia.clase}"><div class="photo"><a href="${url(p)}">${img(p.thumb,p.name)}</a>
  <div class="acts">${btn('quick:'+p.id,'Vista rápida','search')}${heart(p)}${comp(p)}${ok(p)?btn('add:'+p.id,'Añadir al carrito','cart'):''}</div></div>
- <div class="legend">${link(p,p.name,'pname')}<div>${prices(p)}</div>${ok(p)?'':'<small class="out">'+(p.stock?'Mínimo no disponible':'Agotado')+'</small>'}
+ <div class="legend">${insignia.sello}${link(p,p.name,'pname')}<div>${prices(p)}</div>${ok(p)?'':'<small class="out">'+(p.stock?'Mínimo no disponible':'Agotado')+'</small>'}
  <div class="excerpt">${p.short}</div>${extra==='special'?link(p,'Ver producto    →','deal'):''}</div></article>`;
 }
 const block=(array,cls='',extra='')=>`<div class="products ${cls}">${join(array,p=>card(p,extra))}</div>`;
@@ -96,23 +134,356 @@ const covers={1:'e2fc70ff24d0be2d.jpg',4:'e9daa0b2e5a05815.jpg'};
 function blog(){
  return `<div class="blog">${join([4,1],i=>`<article>${banner(posts[i],covers[i],posts[i].title)}<div><small>por ADMIN VINITECA　 |　 ${i===4?'07 agosto':'24 enero'} 2024</small><h3>${link(posts[i])}</h3><p>${esc(posts[i].excerpt)}</p></div></article>`)}</div>`;
 }
+const mapa7={"filas":[{"nombre":"Valdemar H.","estrellas":5,"fecha":"Hace 3 meses","texto":"Amazing wine store in Lima. Staff speaks excellent English and can guide you to whatever you need. For South American wine they import from Argentina and have varieties of Peruvian wine - some very interesting local bottles that you likely won’t find otherwise. Can warmly recommend to fellow wine enthusiasts😊…","avatar":"assets/resenas/perfil-001.png","medios":[{"mini":"assets/resenas/visita-001-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhCm8VCkPEU1P_VxYxsjJx57!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhNoET-Lm-dbp63ej2rh5JfUMYPr1bZXLzVgkXj5IOTBJw2EMRLzY3xVYC9i6koFnhZaEpcvyUhmr1GCi1f4Zy2F_2Mt-mX-2CwM3DC78RNIHD4R4fVt1GGkApGheV0EfEb_WeEJzogZZ8o%3Dk-no!7i3024!8i4032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-001-1.jpg","alt":"Entrada de La Viniteca con dos barricas en la vitrina"}]},{"nombre":"Manuel P.","estrellas":5,"fecha":"Hace 3 meses","texto":"Los mejores vinos, la mejor atención y detalle de cada vino para la mejor elección","avatar":"assets/resenas/perfil-002.png","medios":[{"mini":"assets/resenas/visita-002-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhBArQGDEIVAxMPqKlG-tTzv!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WguWxtgAdQQZjHzJTao_lwhdFnNAYv45MHm9JILzJpUwwHqspnH_DR4_O8qbsBY0lJkK0C9PmJaTHpFfAr50uN2zVEHT9oXOn9KezDm1426lTq20Y2Jw4Z-Ebq4nhvx1d29EQxpQvl0MetO%3Dk-no!7i9024!8i12032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-002-1.jpg","alt":"Botella en un estuche rojo de La Viniteca"},{"mini":"assets/resenas/visita-002-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhBVHfkexpJMezKODtRcNu6N!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WiVAEHUIMjIXPki4l2U_ZuVW5aqyoiRiPL62Sv9vVh_szMGTMyeQZ8yTN31cKFCWBT1yXTl8FhGaj6Be4cvhDu23TAPiIE_-arsk_PAqDVObmxprncu3nb4u38SZEmYlXp-EVeFW9pnMkvZ%3Dk-no!7i9024!8i12032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-002-2.jpg","alt":"Detalle de la etiqueta de San Marzano"},{"mini":"assets/resenas/visita-002-3-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhDjtjuOpjHGWS03Aro-Z32A!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wg3cRyAryYkEaZm5bQ7lpMfc60n_C6Lk3NIge7N-4ACcue9hbeF-n1SgbtKDjayu_ScUPGK97d3Qkq0x81BDY5m-dVxyFDk0XCc7IzCC5SOWIYdMAsrUGxyNf_5lX92_0rVP156CTU5AHrN%3Dk-no!7i9024!8i12032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-002-3.jpg","alt":"Texto de la contraetiqueta de San Marzano"}]},{"nombre":"Lucia M.","estrellas":5,"fecha":"Hace un año","texto":"Excelente colección de vinos que no encuentras en canales tradicionales. Los precios super buenos y la atención es demasiado personalizada! Volveremos por esas pizzas y pastas italianas","avatar":"assets/resenas/perfil-003.png","medios":[{"mini":"assets/resenas/visita-003-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e5!3m6!1sCIABIhDD8HHSJ8GtZKXjgqoWC8vm!2e10!3e10!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgqMqjUkUpaWLYGCLLYgxYw90nfHa5MhvMxI2zKbRm_YciapG5TVTvSdAYtmarXxa8t7KvJw_rJnQMbaXSjsxrNdO8t7a2rMNj6FJhZLD6gc8i0UE7oS0Aj2qf57QLUD0P2PD3iNPclZrg%3Dk-no!7i1080!8i1920!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","duracion":"0:05","alt":"Pizza recién cortada"},{"mini":"assets/resenas/visita-003-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e5!3m6!1sCIABIhA7VsfaCV74lPOABNMYF5aP!2e10!3e10!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjTazxQsoOekF9BF5WzDH0pfhoGx96taTlPF03R-HCa46KodrKsFBhjnZhmbNlfj3CU5gU3yPlHUBa-H2aiWjvwf7cJjGZeYL60EfQgZ3aiOjP5faHHrzWAddM-NldJbV2ZmOWuEMEKG0LR%3Dk-no!7i1080!8i1920!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","duracion":"0:05","alt":"Dos copas frente a los estantes de vino"},{"mini":"assets/resenas/visita-003-3-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e5!3m6!1sCIABIhDX9766eDnGujxtuf-fUCtV!2e10!3e10!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhehxBK4jFWUkPaNnDWM7wdueRLnOaEpTUelak8QLob-U_OY0irMkjn7-JTIny8bnL3NpKxTE92Xg_ggYEhJjJFnNs-PET2vuCO8-t41FtUwFYzaLKcT0P_4SZAAwgbEYvbrT1jIjjbVixY%3Dk-no!7i1080!8i1920!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","duracion":"0:07","alt":"Recorrido por las estanterías de la tienda"}]},{"nombre":"Thalles N.","estrellas":5,"fecha":"Hace 11 meses","texto":"El mejor lugar en Lima para tomar vino.\nExcelente selección y atención impecable por parte de Alessandro.","avatar":"assets/resenas/perfil-004.png","medios":[{"mini":"assets/resenas/visita-004-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhAvyJ1bmt1ripAPSmPfxyq5!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WiYdG9CEWGiM72eXtUaeeEVakp_sAIIkKeYiJAuoVkz8ldeLp9azayF6ES9uHqAwYdxNojls-xu-uhPoxGT7AqXM3a8SJUtmnu6b_713_K8bZb8f7dD0hUkO8tJKXfadHk0Uh3YVLqAusiU%3Dk-no!7i3024!8i4032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-004-1.jpg","alt":"Botella de Aloxe-Corton junto a una copa de vino tinto"},{"mini":"assets/resenas/visita-004-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhBrOJteP545UPfEOZEVVIDQ!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjSUrIFLe38djD8R-Dsjy-azCZp4K_hMgexYLpAfds4SjFswXHFuny0_PY6jyYaUJRzTa9xWAOT77YuXLeFU9l-sNguXnP47ZnwOQrNelAEhiBlNSkL5aKwDuwFK7s1vaApR_Ttn4jwGw_T%3Dk-no!7i3024!8i4032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-004-2.jpg","alt":"Botella de Arcane XV y una copa de tinto"}]},{"nombre":"Esteban H.","estrellas":5,"fecha":"Hace 2 años","texto":"Excelente lugar para degustar el vino que uno compra, me lleve una grata sorpresa al saber más de vinos peruanos, me atendió Paul, una muy agradable persona, que compartió su tiempo y conversación por un largo rato, pase un gran e inesperado momento, muchas gracias.","avatar":"assets/resenas/perfil-005.png","medios":[{"mini":"assets/resenas/visita-005-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICT7efTiQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wh6JFTybaq_T-WVqdX978Ns0U4_B9-H9JHEGS9QDh5JXvyEbVgIpvh_ut9s2gkdvtOuYsVMUyDm6BZ_IYyLquz_nztJntoKtEjehEWOau61nFm9GVoTafRogcDQn07gFsR5DaaBjg%3Dk-no!7i2252!8i4000!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-005-1.jpg","alt":"Copa de vino tinto sobre una barrica frente a los estantes"},{"mini":"assets/resenas/visita-005-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICT7efTSQ!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgR7anxMu3gAATaMLKE-jFNo_NEZaZK-69GTa8kpdbJmmzN2mBW2akH5HWlwpTlV0JwSdk2xDse8ccPpcOaee-AFkMk9wj9sPNfBsCmvAoPzVivDH5eZ9PbX5BVgo0ds54qTeo%3Dk-no!7i2252!8i4000!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-005-2.jpg","alt":"Cajas de madera con botellas en la cava"}]},{"nombre":"Peppe","estrellas":5,"fecha":"Hace un año","texto":"La Viniteca es un excelente lugar para descubrir vinos de gran calidad. La atención es profesional, conocen muy bien cada etiqueta y saben recomendar según el gusto y la ocasión. El ambiente es agradable y siempre tienen novedades interesantes. Muy recomendable para quienes buscan una buena experiencia en el mundo del vino. 🍷…","avatar":"assets/resenas/perfil-006.png","medios":[]},{"nombre":"Javier A.","estrellas":5,"fecha":"Hace 3 años","texto":"Excelente lugar para comprar, degustar y hasta aprender sobre todo tipo de vinos, cuenta con un sommelier muy amable y capacitado al aconsejarnos.","avatar":"assets/resenas/perfil-007.png","medios":[{"mini":"assets/resenas/visita-007-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDhsqaTdw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjT47iOFU-lxwUPX4IzoMn8TdP9KT6tNx4JRTNsGCLIM37kPUxcxfzNPSQO-bwy0XVgCOz8iaGGCMVC3bNMXHqU3WviZZW9HpEsL5vOM3d0hpH5z7K8-GSEEaQf1j88CJ06whXv%3Dk-no!7i2144!8i4608!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-007-1.jpg","alt":"Estanterías de madera y luces del salón"}]},{"nombre":"James C.","estrellas":5,"fecha":"Hace 2 meses","texto":"Great selection of argentine and Italian wines.","avatar":"assets/resenas/perfil-008.png","medios":[]},{"nombre":"Claudio C.","estrellas":5,"fecha":"Hace 5 meses","texto":"Excelente variedad de vinos y la asesoría para comprarlos","avatar":"assets/resenas/perfil-009.png","medios":[]},{"nombre":"Jᴓrge A.","estrellas":5,"fecha":"Fecha de edición: Hace 8 años","texto":"Buen lugar para adquirir y degustar vinos. Bastante amabilidad en el servicio. Ambiente tranquilo y acogedor tipo bodega vintage, excelente para una plática.","avatar":"assets/resenas/perfil-010.png","medios":[{"mini":"assets/resenas/visita-010-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIC4h9vBqgE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhFntaQxIOpXQBpGvcO5-UcqVGx1f20bAKnlNK8cQQK4fclZQoFfwrFbF0URyjfRJd8hR1oTCOqW3aHKehmRUq70WleZSQFbuLggHXHPq8ZQKrupG4-cHCPVxWxJg1j6fgEa46gbw%3Dk-no!7i3465!8i4616!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-010-1.jpg","alt":"Botella de Verum y copas sobre la mesa de vidrio"}]},{"nombre":"D F.","estrellas":5,"fecha":"Fecha de edición: Hace 6 meses","texto":"Good selection,  knowledgeable staff. Casey was very helpful with the excellent selection of Argentine wines","avatar":"assets/resenas/perfil-011.png","medios":[]},{"nombre":"rachel M.","estrellas":5,"fecha":"Hace un año","texto":"highly knowledgeable and friendly staff. they have mostly french and italian wines, but the staff helped us pick out an EXCELLENT Argentinean Merlot and a Peruvian White, both at good prices.","avatar":"assets/resenas/perfil-012.png","medios":[]},{"nombre":"Deisy M.","estrellas":5,"fecha":"Hace un año","texto":"Precioso lugar, con un ambiente especial para degustar vinos exquisitos y lo mejor: una atención tan amable, espontánea y cálida. Realmente fascinada ❤️","avatar":"assets/resenas/perfil-013.png","medios":[]},{"nombre":"Zekun S.","estrellas":5,"fecha":"Hace 9 años","texto":"Very good, small and unique wine bar in Lima where you even can find natural wine from Peru. Diego is very good at what he does and he surely can recommend many good wines to consumers. Many decent Bordeaux here.","avatar":"assets/resenas/perfil-014.png","medios":[]},{"nombre":"Gustavo M.","estrellas":5,"fecha":"Fecha de edición: Hace 5 años","texto":"Gran variedad de vinos y muy buena atención. El personal es muy amable y saben guiarte adecuadamente. Uno entra con un presupuesto y lo respetan totalmente.","avatar":"assets/resenas/perfil-015.png","medios":[]},{"nombre":"Antonio L.","estrellas":5,"fecha":"Hace 3 años","texto":"Great place , great people, fantastic products.\nIt is my favorite place to enjoy when I go to Lima. George is an incredible Manager.\nThank you for your hospitality!","avatar":"assets/resenas/perfil-016.png","medios":[]},{"nombre":"Fabrizio V.","estrellas":4,"fecha":"Hace 6 años","texto":"Un local con un escaparate pequeño, pero a mi parecer hecho con buen gusto.\nUna vez dentro, me sorprendí realmente por la gran variedad de vinos. Como fui buscando vinos italianos, puedo compartir que ofrecen de varias regiones como sicilia, veneto, puglia. Vi Chianti y venden una mezcla de verdejo con albariño portugués.\nCerca a la caja, pude ver que ofrecen igualmente licores.\nVariedad de precios y algunos vinos que pienso no se encuentran en muchos de los negocios de vino.\nRegresaré para comprar más.","avatar":"assets/resenas/perfil-017.png","medios":[]},{"nombre":"Rodrigo R.","estrellas":5,"fecha":"Hace 7 años","texto":"Por la primera vez me fue y me encantó. La viniteca es de un italiano muy simpático y tiene una variedad de rótulos para todos los gustos y bolsillos, muchos de Italia pero de otros países también. Si puede simplesmente comprar una botella para llevar, o tomarla ahí o pedir por copas (y así probar vários rótulos) acompañados por quesos y jamones.\nEl sitio es pequeño, tiene tres o cuatro mesitas, y es ideal para juntar un par de amigos, su pareja o para una primera cita pues si puede disfrutar de un buen vino mientras se tiene una charla agradable en un ambiente agradable y tranquilo.","avatar":"assets/resenas/perfil-018.png","medios":[]},{"nombre":"Roberto R.","estrellas":5,"fecha":"Hace 8 años","texto":"Hoy hicimos una cata de vinos blancos en un lugar a destacar en la ciudad de Lima: La Vinacoteca. Gerenciada por italianos con un gusto por el buen hacer, con una selección de vinos de calidad, de bodegas diferentes. Un bonito negocio que disfrutamos en cada visita.\nMaestro y director de la cata de hoy: Carlos de Piérola.","avatar":"assets/resenas/perfil-019.png","medios":[]},{"nombre":"Maria M.","estrellas":5,"fecha":"Hace un año","texto":"Al visitarlo te trasladas a un ambiente acogedor, además de su excelente atención. Calidad en cada uno de sus productos.","avatar":"assets/resenas/perfil-020.png","medios":[]},{"nombre":"Ignacio S.","estrellas":4,"fecha":"Hace 8 años","texto":"Seguramente uno de las mejores bodegas de Lima, sabe, entiende , asesora, tiene una cava atemperada interesante con unos vinos extraordinarios, Un chanapana frances muy interesante, tiene productos de calidad mas que aceptables calidad precio como es su vino Albarado Reyes y algún vino francés y  en su la bodega atemperada que es capricho de Baco con su correspondiente caprichoso costo. Conservas interesantes donde podemos mencionar sus anchoas , sus alcaparras. Una zona de catas bien elaborada. SE nota que el propietarios es italiano con sugerentes vino de  Portugal, España, Francia, Italia, Chile, Argentina, California, Australia, . Tambien tiene interesante Brandy. Tiene muy claro la Botella MAGNUM cosa que es de agradecer a los amantes del vino.\nA mejorar ampliar la DO Rivera del Duero, DO Priorato, Toscana, Piamonte,Burdeux, Bourgogne, Beajulais, Wutemberg, RRheintenger. Seguramente eso supondria una inversion de un riesgo considerable.\nEs seguramente mi lugar preferido para vino en LIma.\nPuntuación global 4,6,","avatar":"assets/resenas/perfil-021.png","medios":[]},{"nombre":"Mariela M.","estrellas":5,"fecha":"Hace un año","texto":"Calidad en todas las variedades de vino que ofrecen y una excelente atención","avatar":"assets/resenas/perfil-022.png","medios":[]},{"nombre":"Daniel B.","estrellas":5,"fecha":"Hace 2 años","texto":"Espectacular, simplemente espectacular. La atención, los vinos y los demás insumos traídos directamente de Italia son increíbles","avatar":"assets/resenas/perfil-023.png","medios":[]},{"nombre":"Jorge G.","estrellas":5,"fecha":"Hace 9 años","texto":"Se encuentran muy buenos vinos por copas a precio razonables, si te gustan los compras por botella .Y lo mejor es que tienes una excelente atención  de uno de los mejores Sommeliers del medio. Eso no lo vas a encontrar en otra parte!","avatar":"assets/resenas/perfil-024.png","medios":[]},{"nombre":"Lucciano D.","estrellas":5,"fecha":"Hace un año","texto":"Excelente atención y gran variedad de vinos","avatar":"assets/resenas/perfil-025.png","medios":[]},{"nombre":"Robbie","estrellas":5,"fecha":"Hace 2 años","texto":"I found exactly what I was hoping for in this store - some bottles from small-scale Peruvian winemakers, thanks to the help and expertise of the staff!","avatar":"assets/resenas/perfil-026.png","medios":[]},{"nombre":"Michael K.","estrellas":5,"fecha":"Hace 9 años","texto":"Neat wine store , friendly staff and very knowledgeable. They also have wine tasting by the glass if one cares to sample the wines.","avatar":"assets/resenas/perfil-027.png","medios":[]},{"nombre":"Rafael A.","estrellas":5,"fecha":"Hace 8 años","texto":"Gran variedad de vinos para todos los gustos y precios, para los que se inician y para conocedores del vino. Excelente atención","avatar":"assets/resenas/perfil-028.png","medios":[]},{"nombre":"Roger F.","estrellas":5,"fecha":"Hace 3 años","texto":"Excelente atencion. Entrega a tiempo, sin demoras. Excelente producto.  En verdad me siento satisfecho con el servicio brindado.","avatar":"assets/resenas/perfil-029.png","medios":[]},{"nombre":"Imran J.","estrellas":5,"fecha":"Hace 4 años","texto":"Helped me pick out a bottle and delivered it within 1 hour. Great service and wide selection!","avatar":"assets/resenas/perfil-030.png","medios":[]},{"nombre":"robert G.","estrellas":5,"fecha":"Hace un año","texto":"Un gran sitio para aprender y disfrutar del vino","avatar":"assets/resenas/perfil-031.png","medios":[]},{"nombre":"Luis M.","estrellas":5,"fecha":"Hace un año","texto":"La  mejor de Lima, excelente ambiente, calidad, precio y atención esmerada..","avatar":"assets/resenas/perfil-032.png","medios":[]},{"nombre":"Lirio G.","estrellas":5,"fecha":"Hace 4 años","texto":"Es una muy buena tienda toda variedad de vinos a muy buenos precios la atencion es muy  buena 🙂 l…","avatar":"assets/resenas/perfil-033.png","medios":[]},{"nombre":"Robert G.","estrellas":4,"fecha":"Hace 7 años","texto":"Great little wine store, the owner really knows his wine and helped us choose a excellent wine from Peru.","avatar":"assets/resenas/perfil-034.png","medios":[]},{"nombre":"Nicolas S.","estrellas":5,"fecha":"Hace 8 años","texto":"Muy buen servicio. Muy buena variedad de vinos Italianos y Argentinos notte otros.","avatar":"assets/resenas/perfil-035.png","medios":[]},{"nombre":"rodrigo S.","estrellas":5,"fecha":"Hace un año","texto":"Excelente atención y la calidad de las bebidas es grandiosa.","avatar":"assets/resenas/perfil-036.png","medios":[]},{"nombre":"Jorge R.","estrellas":5,"fecha":"Hace 10 años","texto":"Atención excelente y una increíble variedad de vinos de calidad.","avatar":"assets/resenas/perfil-037.png","medios":[]},{"nombre":"Milagritos R.","estrellas":5,"fecha":"Hace 9 años","texto":"Maravillosa selección de vinos. Muy buena atención. Tabla de quesos y fiambres de primera.","avatar":"assets/resenas/perfil-038.png","medios":[]},{"nombre":"edaurdo R.","estrellas":5,"fecha":"Hace 7 años","texto":"Super amabilidad y super variedades en vinos recomendado al 1000%","avatar":"assets/resenas/perfil-039.png","medios":[]},{"nombre":"Willy V.","estrellas":4,"fecha":"Hace 7 años","texto":"Excelente rincón para buscar vinos italianos y piqueos también","avatar":"assets/resenas/perfil-040.png","medios":[]},{"nombre":"Emanuela P.","estrellas":4,"fecha":"Hace 9 años","texto":"Buenos vinos y buena comida.. buenísimos lugar donde tomar en compañía","avatar":"assets/resenas/perfil-041.png","medios":[]},{"nombre":"Diego E.","estrellas":5,"fecha":"Hace 2 años","texto":"Calidad de vinos variada, oportunidad de experimentar vinos nuevos","avatar":"assets/resenas/perfil-042.png","medios":[]},{"nombre":"German L.","estrellas":5,"fecha":"Hace 7 años","texto":"Puedes escoger un buen vino y tomarlo ahí con variedad de piqueos\nBuenos precios","avatar":"assets/resenas/perfil-043.png","medios":[]},{"nombre":"Fabiana C.","estrellas":5,"fecha":"Hace un año","texto":"Excelente lugar de calidad y muy cómodo 🥰…","avatar":"assets/resenas/perfil-044.png","medios":[]},{"nombre":"Mauricio M.","estrellas":5,"fecha":"Hace 6 años","texto":"Buenos vinos y una excelente atención.","avatar":"assets/resenas/perfil-045.png","medios":[]},{"nombre":"Ciro (.","estrellas":5,"fecha":"Hace 8 años","texto":"Cuando busques vinos este es el sitio","avatar":"assets/resenas/perfil-046.png","medios":[{"mini":"assets/resenas/visita-046-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgID44IXKoAE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjXbtlMCJBMNj_0VCH5G1gnNIeCz7_fW6u6fHoSuiFti54x7SWASVGk8iWdebKmd8GMd8dgsueCRLIqrBIGfaHolS4YbgJxf9G431HTaRqbAuajvKDpHPM015WLSVTZ8ZmAjeG96g%3Dk-no!7i731!8i1310!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-046-1.jpg","alt":"Botellas en cajas abiertas al lado de los botelleros"}]},{"nombre":"Jean V.","estrellas":5,"fecha":"Hace 8 años","texto":"Excelente buenisima gama de vinos","avatar":"assets/resenas/perfil-047.png","medios":[]},{"nombre":"Roxana N.","estrellas":5,"fecha":"Hace 8 años","texto":"La atención muy buena y los vinos de primera!","avatar":"assets/resenas/perfil-048.png","medios":[]},{"nombre":"Geraldo C.","estrellas":4,"fecha":"Hace 5 años","texto":"Buena variedad de vinos y productos gourmet.","avatar":"assets/resenas/perfil-049.png","medios":[]},{"nombre":"Guillermo W.","estrellas":4,"fecha":"Hace 8 años","texto":"Variedad de vinos y puedes probar los vinos que te interesan muy buena atencion del vendedor!!!","avatar":"assets/resenas/perfil-050.png","medios":[]},{"nombre":"Olef E.","estrellas":5,"fecha":"Hace 7 años","texto":"Excelente atención,  y ahora también pizzas via Rappy","avatar":"assets/resenas/perfil-051.png","medios":[]},{"nombre":"Jorge L.","estrellas":5,"fecha":"Fecha de edición: Hace 8 años","texto":"A1 - excelente atención!!","avatar":"assets/resenas/perfil-052.png","medios":[{"mini":"assets/resenas/visita-052-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICkqsLV1wE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjMn_GkD6fsmb4PoeU61mqfxdOKOXP4q3M1begQ4fTLEbQDnPwZM9hR_7o1jB3GeeBykBVMkdgWVZDSKxbYGmnESZDAtBNBsARB-PNYXeZfzc0uD8aLFUDYBuRznFKKxr4RoKD1kw%3Dk-no!7i3120!8i4160!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-052-1.jpg","alt":"Botella de Château Rouët frente a los estantes"}]},{"nombre":"Ricardo D.","estrellas":5,"fecha":"Hace 8 años","texto":"Lo mejor de vinos en Lima... Matteo y Leone unos cracks","avatar":"assets/resenas/perfil-053.png","medios":[]},{"nombre":"Jonh M.","estrellas":5,"fecha":"Fecha de edición: Hace 9 años","texto":"Los mejores vinos y buen trato","avatar":"assets/resenas/perfil-054.png","medios":[]},{"nombre":"Pedro E.","estrellas":5,"fecha":"Hace 7 años","texto":"Buenos vinos y buena atención","avatar":"assets/resenas/perfil-055.png","medios":[]},{"nombre":"Juan C.","estrellas":5,"fecha":"Hace 7 años","texto":"Una grata experiencia con gente que sabe de vinos","avatar":"assets/resenas/perfil-056.png","medios":[]},{"nombre":"Ivan S.","estrellas":5,"fecha":"Hace 8 años","texto":"Los mejores vinos de Lima estan aqui","avatar":"assets/resenas/perfil-057.png","medios":[]},{"nombre":"Fabio S.","estrellas":5,"fecha":"Hace 6 años","texto":"Good selection of Italian wines.","avatar":"assets/resenas/perfil-058.png","medios":[]},{"nombre":"Miguel V.","estrellas":5,"fecha":"Hace 5 años","texto":"Buenos vinos y ingredientes para pastas y platos italianos.","avatar":"assets/resenas/perfil-059.png","medios":[]},{"nombre":"Oscar C.","estrellas":4,"fecha":"Fecha de edición: Hace 7 años","texto":"Selecto y deliciosos néctares de uvas. Vinos, piscos y otros licores del mundo!","avatar":"assets/resenas/perfil-060.png","medios":[]},{"nombre":"luis G.","estrellas":3,"fecha":"Hace 7 años","texto":"Degustar un buen licor y tal vez una hamburguesa 😊…","avatar":"assets/resenas/perfil-061.png","medios":[]},{"nombre":"J C.","estrellas":5,"fecha":"Hace 8 años","texto":"Food and wine by the glass at this very nice wine bar.","avatar":"assets/resenas/perfil-062.png","medios":[]},{"nombre":"MrLookusta","estrellas":5,"fecha":"Hace 7 años","texto":"Buenos vinos y buena gente!","avatar":"assets/resenas/perfil-063.png","medios":[]},{"nombre":"Patricia C.","estrellas":5,"fecha":"Hace 7 años","texto":"Excelentes vinos ... precios accesibles...","avatar":"assets/resenas/perfil-064.png","medios":[]},{"nombre":"Gregory S.","estrellas":5,"fecha":"Hace 9 años","texto":"Excellent neighborhood wine shop.","avatar":"assets/resenas/perfil-065.png","medios":[]},{"nombre":"Reynaldo P.","estrellas":5,"fecha":"Hace 8 años","texto":"Buen lugar y la gente es bien asesorada","avatar":"assets/resenas/perfil-066.png","medios":[]},{"nombre":"BABY H.","estrellas":5,"fecha":"Hace 5 años","texto":"Satisfecha con sus exelentes productos.","avatar":"assets/resenas/perfil-067.png","medios":[]},{"nombre":"Paolo V.","estrellas":4,"fecha":"Hace 9 años","texto":"Excelente variedad y precios oportunos","avatar":"assets/resenas/perfil-068.png","medios":[]},{"nombre":"Alexandra M.","estrellas":5,"fecha":"Hace 5 años","texto":"Lindo  lugar y excelente  atención","avatar":"assets/resenas/perfil-069.png","medios":[]},{"nombre":"Matias F.","estrellas":5,"fecha":"Hace 7 años","texto":"La mejor selección de vinos de Lima","avatar":"assets/resenas/perfil-070.png","medios":[]},{"nombre":"Walter C.","estrellas":4,"fecha":"Hace 3 años","texto":"Buen vino, buena atención","avatar":"assets/resenas/perfil-071.png","medios":[]},{"nombre":"Arturo N.","estrellas":4,"fecha":"Hace 8 años","texto":"Muy buena atencion !!!!","avatar":"assets/resenas/perfil-072.png","medios":[]},{"nombre":"Pedro B.","estrellas":5,"fecha":"Hace 7 años","texto":"Muy buenas opciones","avatar":"assets/resenas/perfil-073.png","medios":[]},{"nombre":"Dany P.","estrellas":1,"fecha":"Hace 4 años","texto":"Mal servicio precios caros","avatar":"assets/resenas/perfil-074.png","medios":[]},{"nombre":"Claudia A.","estrellas":5,"fecha":"Hace 8 años","texto":"Variedad y excelente atención.","avatar":"assets/resenas/perfil-075.png","medios":[]},{"nombre":"Giovanni B.","estrellas":5,"fecha":"Hace 8 años","texto":"buenas opciones de vinos y demás bebidas","avatar":"assets/resenas/perfil-076.png","medios":[]},{"nombre":"Rosario","estrellas":5,"fecha":"Hace 3 años","texto":"Buenos precios","avatar":"assets/resenas/perfil-077.png","medios":[]},{"nombre":"Carlos V.","estrellas":5,"fecha":"Hace 7 años","texto":"Gran variedad de vinos","avatar":"assets/resenas/perfil-078.png","medios":[]},{"nombre":"Gladys A.","estrellas":5,"fecha":"Hace un año","texto":"Excelente👌…","avatar":"assets/resenas/perfil-079.png","medios":[]},{"nombre":"Chaval C.","estrellas":5,"fecha":"Hace 8 años","texto":"Lo maximo","avatar":"assets/resenas/perfil-080.png","medios":[]},{"nombre":"Carlos G.","estrellas":4,"fecha":"Hace 8 años","texto":"Buena atencion","avatar":"assets/resenas/perfil-081.png","medios":[]},{"nombre":"hernan C.","estrellas":3,"fecha":"Hace 7 años","texto":"Buena pero no barata","avatar":"assets/resenas/perfil-082.png","medios":[]},{"nombre":"Miluska B.","estrellas":5,"fecha":"Hace 5 años","texto":"Vinos exclusivos importados","avatar":"assets/resenas/perfil-083.png","medios":[]},{"nombre":"César C.","estrellas":5,"fecha":"Hace 6 años","texto":"Variedad, orden, productos","avatar":"assets/resenas/perfil-084.png","medios":[]},{"nombre":"Roberto Y.","estrellas":5,"fecha":"Hace 8 años","texto":"Bien","avatar":"assets/resenas/perfil-085.png","medios":[]},{"nombre":"Jorge B.","estrellas":5,"fecha":"Hace 11 años","texto":"Great!","avatar":"assets/resenas/perfil-086.png","medios":[]},{"nombre":"Mayra P.","estrellas":5,"fecha":"Hace 7 años","texto":"Variedad y amabilidad.","avatar":"assets/resenas/perfil-087.png","medios":[]},{"nombre":"Daniel J.","estrellas":5,"fecha":"Hace 7 años","texto":"Great service","avatar":"assets/resenas/perfil-088.png","medios":[]},{"nombre":"Daniel V.","estrellas":5,"fecha":"Hace 8 años","texto":"Genial","avatar":"assets/resenas/perfil-089.png","medios":[]},{"nombre":"Franco R.","estrellas":5,"fecha":"Hace 8 años","texto":"Excelencia en vinos","avatar":"assets/resenas/perfil-090.png","medios":[]},{"nombre":"federico G.","estrellas":5,"fecha":"Hace 6 años","texto":"Calidad superior","avatar":"assets/resenas/perfil-091.png","medios":[]},{"nombre":"Alessandro G.","estrellas":5,"fecha":"Hace 6 años","texto":"Top en Lima !","avatar":"assets/resenas/perfil-092.png","medios":[]},{"nombre":"Ronald P.","estrellas":5,"fecha":"Hace 7 años","texto":"Extraordinarios vinos!!","avatar":"assets/resenas/perfil-093.png","medios":[]},{"nombre":"jose G.","estrellas":4,"fecha":"Hace 9 años","texto":"Buena atención","avatar":"assets/resenas/perfil-094.png","medios":[]},{"nombre":"Rosalia D.","estrellas":5,"fecha":"Fecha de edición: Hace 3 años","texto":"Lo maximo!!!","avatar":"assets/resenas/perfil-095.png","medios":[]},{"nombre":"Oscar N.","estrellas":4,"fecha":"Hace 8 años","texto":"Excelente","avatar":"assets/resenas/perfil-096.png","medios":[]},{"nombre":"Pierre C.","estrellas":5,"fecha":"Hace 7 años","texto":"Excelente","avatar":"assets/resenas/perfil-097.png","medios":[]},{"nombre":"Luiz","estrellas":5,"fecha":"Hace 5 meses","texto":"Excelente lugar para comprar vinos, incluyendo opciones peruanas. Servicio muy atento.\n\n¡Lo recomiendo!","avatar":"assets/resenas/perfil-098.png","medios":[{"mini":"assets/resenas/visita-098-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhCxw0EIgPoDhY3Px75QhTM2!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wj0ij3cuhPTXpDA02qIzcDN0tUBFwEKGYOljYJWf3DZHc6QhagVPj086IWfqOq7tH4qyy8kp3cq7iSvWZS2KHHfellYuOiW0iKpvN95ImOjsTRwhpGfRUIJ5EpZV4c5RMHEYvf8qYAGKCdP%3Dk-no!7i4284!8i5712!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-098-1.jpg","alt":"Vinos en estantes de madera iluminados desde arriba"},{"mini":"assets/resenas/visita-098-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhD6xOCogztEbO-IH5JHZQUd!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wh4b5xtatDF5DVUXW8ccb_FNYt7XZJPYpYupeG3F94wSeNCZsqbpXvTJ6S1jSoUsZcfqDIHh5uUdr740UH4grxDphkEZA3MeiiGsTa8ik3U3CgD9qhA8FkNbdZMCzX6D3RlalN-koEq93U%3Dk-no!7i4284!8i5712!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-098-2.jpg","alt":"Botellas de vino blanco en exposición"},{"mini":"assets/resenas/visita-098-3-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhBey44rj7w6qqbFC1OJzrdh!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgsTLjWq6bzbnyNoPw8lJyXEmNMD5Wo2kbcysH7YdG84kxj_8zlDbQndB8Lbwgng1gXuYxSHd2y7IagVHq35NSOd58P5C2V5wzt7YbA4fWFIaylJxEJ2ByGLZD2b2gVfgBp1uJBGgBCDzW3%3Dk-no!7i4284!8i5712!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-098-3.jpg","alt":"Vinos tintos con etiquetas de precio"},{"mini":"assets/resenas/visita-098-4-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhC3p3iXKZvCKQEvPsE5tt89!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhtUMCTDBlF7aniJO0ELnhFieGJJIx7mQDu-rmFyDy8cKNsSB4sKLjAe1I4x2h5JMAYRXVeQyO3x7MLHWvXeKQbBc6UzS03Vp09_yXvOmSODEd15LT-5MQ25F4IRulQqowUf7Fuq-z3M_4%3Dk-no!7i4284!8i5712!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-098-4.jpg","alt":"Botellas de Perro Negro y Tres Generaciones"}]},{"nombre":"Luca C.","estrellas":5,"fecha":"Hace 6 meses","texto":"Excelente vinoteca italiana, donde se pueden comprar muchos vinos italianos a buen precio. También se pueden comprar productos como guanciale, pecorino, bizcochos de soletilla, pasta, etc. Muy buena y competente.","avatar":"assets/resenas/perfil-099.png","medios":[]},{"nombre":"Sergio C.","estrellas":5,"fecha":"Hace 7 años","texto":"Un lugar excelente, todo es de primera calidad, tanto el vino como la comida. ¡Enhorabuena!","avatar":"assets/resenas/perfil-100.png","medios":[]},{"nombre":"ivan M.","estrellas":5,"fecha":"Hace 2 años","texto":"Vinos italianos excepcionales y mucho más.\n\nLima, Miraflores","avatar":"assets/resenas/perfil-101.png","medios":[]},{"nombre":"Franco A.","estrellas":5,"fecha":"Hace 3 años","texto":"UN LUGAR IDEAL PARA CONOCER EL MUNDO DEL VINO Y LA CALIDAD DE LOS PRODUCTOS ITALIANOS.","avatar":"assets/resenas/perfil-102.png","medios":[]},{"nombre":"Kaisy D.","estrellas":5,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-103.png","medios":[{"mini":"assets/resenas/visita-103-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgMCIoZqBuQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgrUw8B5itpvgH4S2e3FWsyW4Zjp01q_UDiO4cnNoo9UHwprObleQIp6lBxDxnbM_FVswzqj5dBvZlhnuGBZNtsuuCiH8pR9vWcXyuHrkbC8IzC_6MQRuswef1meOoMbOaLpaajDg%3Dk-no!7i2448!8i3264!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-103-1.jpg","alt":"Pasillo de vinos con la barra al fondo"},{"mini":"assets/resenas/visita-103-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgMCIoZqBeQ!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wg8UxYjWiKzoPDkeYt4HtCW7WUns8jxHXdSAH7CXrUGY_Jwhf4cXOuXSTR23APEvUt9vTC5yjs780qjscAccBVF7NWMOTphaZ9ptjdZFyoPr5STIFTu45U1htE2I3n08aNnyVw%3Dk-no!7i2448!8i3264!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-103-2.jpg","alt":"Letrero luminoso y botellas junto a la ventana"},{"mini":"assets/resenas/visita-103-3-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgMCIoZqB-QE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WibGHfYdrJ7w4_YgJhjRqzvQmSewyB_265UskRR5VPOmwWrDoUeUGm8R1fEqIbAUt_28NhhBKNS_sdWaZtKo11R0B7lcFWofl9A9OJ3y7-fQMhTGfRyPtgjEe2tJRcD9Zw2XBVHEg%3Dk-no!7i2448!8i3264!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-103-3.jpg","alt":"Frascos de conservas en exhibición"}]},{"nombre":"Andrea K.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-104.png","medios":[{"mini":"assets/resenas/visita-104-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgID4o5vdPw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgBvHeLpq9AItqq5WrS0zuocF1OCTeMlF9hkE9Xh9E-DcwlHD8AZK4iIVMmlWhzTFa74j49__LbE6a2pMC3JhGuJKttxhJBijkpKNVbEnm4D6SJWG44ioxgOul0KXbH7cAxW4U%3Dk-no!7i721!8i728!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-104-1.jpg","alt":"Botella de Le Grance y copa de blanco"},{"mini":"assets/resenas/visita-104-2-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgID4o5u9iAE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjOmsdOoSrjH9IIbdv9RO6QQiSzuZ5Ev3w5wkSISJWgLuMJsH_Sm2maXY0pPFH4f42QqTTavnno_EiR4qGbubT9IDMLhQnvZFpe-Vz7xBQb7iwE7XSNXa8IIjAQ9qpZmznEFnD7rg%3Dk-no!7i721!8i728!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-104-2.jpg","alt":"Vino Hanami junto a una copa de tinto"},{"mini":"assets/resenas/visita-104-3-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgID4o5u98AE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjINmsobx7IophBuJftJ0exxdd0XMYha5VvkgX6RjLv_zUyZnV-dPNshwCl2-ERwVogdO184gF23I2pEFPSs1Q-u6eTI7ftB70lazLYvia32VeghNYbCgboQINDT84WJ2Zi-3ocPw%3Dk-no!7i722!8i728!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-104-3.jpg","alt":"Detalle de la etiqueta de un Cour-Cheverny"},{"mini":"assets/resenas/visita-104-4-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgID4o5vdpwE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wi0f8lxW40m8ukOoDSxjzPQXT0HRfNyxPZIPHtN9eM1bIseY5ZnF-BcBs7MNLBon9xnUi_IY6kQgMYsMp79yTccPW3B5w8wNvCPdqCUy-xCuABiKzMulpTgI48hQ676cnQsrxQ8lA%3Dk-no!7i721!8i728!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-104-4.jpg","alt":"Botella de Bocado sobre la mesa"}]},{"nombre":"Danitza C.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-105.png","medios":[{"mini":"assets/resenas/visita-105-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICk-5rnJA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgbsozJS-rBjZQk9WkqwQgDS_MB19u0v9V1YjJUd7fQaJ3ZOWsy5YXhtKITG_Seq3nt9PV0AB7GsxHpR3EOlNAOkqeADGozLAlflcRnN73vwxCM0vxuDV7u6SfTM09J1Wlxz2IV%3Dk-no!7i1960!8i4032!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-105-1.jpg","alt":"Copas de vino blanco y tinto sobre la mesa"}]},{"nombre":"javier P.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-106.png","medios":[{"mini":"assets/resenas/visita-106-1-mini.jpg","url":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICspZTLfw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgsVvXT-i-6bgSgioIqi7nJ4_GyCs9XbJdSn2FvvX5ULpGh3NDYEPFbSp8jS6GytQqpvcCNKzcIx_Arr_WfQfjgk82hsnfpSXlmzBCZQKCqik1X08okA5CGB5DdOSPAI0G7OOs%3Dk-no!7i1080!8i1920!4m18!1m9!3m8!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!2sLa+Viniteca!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","foto":"assets/resenas/visita-106-1.jpg","alt":"Puerta de cristal con el logotipo de La Viniteca"}]},{"nombre":"Giuseppe S.","estrellas":5,"fecha":"Hace 7 años","texto":"Excelente vino","avatar":"assets/resenas/perfil-107.png","medios":[]},{"nombre":"Gianfranco C.","estrellas":5,"fecha":"Hace 9 meses","texto":"","avatar":"assets/resenas/perfil-108.png","medios":[]},{"nombre":"Daniel P.","estrellas":5,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-109.png","medios":[]},{"nombre":"Jos M.","estrellas":3,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-110.png","medios":[]},{"nombre":"Mario A.","estrellas":4,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-111.png","medios":[]},{"nombre":"Ray3574 2.","estrellas":5,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-112.png","medios":[]},{"nombre":"Grecia B.","estrellas":5,"fecha":"Hace un año","texto":"","avatar":"assets/resenas/perfil-113.png","medios":[]},{"nombre":"Selwyn R.","estrellas":5,"fecha":"Hace 2 años","texto":"","avatar":"assets/resenas/perfil-114.png","medios":[]},{"nombre":"nasim M.","estrellas":5,"fecha":"Hace 2 años","texto":"","avatar":"assets/resenas/perfil-115.png","medios":[]},{"nombre":"Agustín D.","estrellas":5,"fecha":"Hace 3 años","texto":"","avatar":"assets/resenas/perfil-116.png","medios":[]},{"nombre":"Luis G.","estrellas":5,"fecha":"Hace 3 años","texto":"","avatar":"assets/resenas/perfil-117.png","medios":[]},{"nombre":"Juan C.","estrellas":4,"fecha":"Hace 3 años","texto":"","avatar":"assets/resenas/perfil-118.png","medios":[]},{"nombre":"Susan R.","estrellas":5,"fecha":"Hace 4 años","texto":"","avatar":"assets/resenas/perfil-119.png","medios":[]},{"nombre":"pier C.","estrellas":5,"fecha":"Hace 5 años","texto":"","avatar":"assets/resenas/perfil-120.png","medios":[]},{"nombre":"Vinos P.","estrellas":5,"fecha":"Hace 5 años","texto":"","avatar":"assets/resenas/perfil-121.png","medios":[]},{"nombre":"juan Q.","estrellas":5,"fecha":"Hace 5 años","texto":"","avatar":"assets/resenas/perfil-122.png","medios":[]},{"nombre":"Rocio D.","estrellas":5,"fecha":"Hace 5 años","texto":"","avatar":"assets/resenas/perfil-123.png","medios":[]},{"nombre":"Freddy S.","estrellas":5,"fecha":"Hace 5 años","texto":"","avatar":"assets/resenas/perfil-124.png","medios":[]},{"nombre":"Carina C.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-125.png","medios":[]},{"nombre":"María A.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-126.png","medios":[]},{"nombre":"Victor G.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-127.png","medios":[]},{"nombre":"Ivanna R.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-128.png","medios":[]},{"nombre":"Gamalich P.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-129.png","medios":[]},{"nombre":"Aurora P.","estrellas":5,"fecha":"Hace 6 años","texto":"","avatar":"assets/resenas/perfil-130.png","medios":[]},{"nombre":"Roberto R.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-131.png","medios":[]},{"nombre":"Anthony B.","estrellas":4,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-132.png","medios":[]},{"nombre":"soledad M.","estrellas":4,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-133.png","medios":[]},{"nombre":"Ricardo N.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-134.png","medios":[]},{"nombre":"Mirian S.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-135.png","medios":[]},{"nombre":"Matias J.","estrellas":4,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-136.png","medios":[]},{"nombre":"Cindy C.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-137.png","medios":[]},{"nombre":"Armando Z.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-138.png","medios":[]},{"nombre":"Ian U.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-139.png","medios":[]},{"nombre":"Keiran N.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-140.png","medios":[]},{"nombre":"Victor R.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-141.png","medios":[]},{"nombre":"DIEGO N.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-142.png","medios":[]},{"nombre":"Edward O.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-143.png","medios":[]},{"nombre":"Willman T.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-144.png","medios":[]},{"nombre":"Leslie H.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-145.png","medios":[]},{"nombre":"B M.","estrellas":4,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-146.png","medios":[]},{"nombre":"José C.","estrellas":5,"fecha":"Hace 7 años","texto":"","avatar":"assets/resenas/perfil-147.png","medios":[]},{"nombre":"Roberto B.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-148.png","medios":[]},{"nombre":"Luis T.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-149.png","medios":[]},{"nombre":"Gisella S.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-150.png","medios":[]},{"nombre":"Jorge P.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-151.png","medios":[]},{"nombre":"Jaime S.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-152.png","medios":[]},{"nombre":"rubio B.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-153.png","medios":[]},{"nombre":"Karen T.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-154.png","medios":[]},{"nombre":"Carlos G.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-155.png","medios":[]},{"nombre":"Andrea P.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-156.png","medios":[]},{"nombre":"Chris V.","estrellas":4,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-157.png","medios":[]},{"nombre":"Edwin O.","estrellas":5,"fecha":"Hace 8 años","texto":"","avatar":"assets/resenas/perfil-158.png","medios":[]},{"nombre":"Mariana B.","estrellas":5,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-159.png","medios":[]},{"nombre":"Douglas L.","estrellas":3,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-160.png","medios":[]},{"nombre":"Aline S.","estrellas":4,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-161.png","medios":[]},{"nombre":"Antonio O.","estrellas":4,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-162.png","medios":[]},{"nombre":"Andrés H.","estrellas":5,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-163.png","medios":[]},{"nombre":"Jimena D.","estrellas":3,"fecha":"Hace 9 años","texto":"","avatar":"assets/resenas/perfil-164.png","medios":[]},{"nombre":"Jorge A.","estrellas":5,"fecha":"Hace 10 años","texto":"","avatar":"assets/resenas/perfil-165.png","medios":[]},{"nombre":"Silvia C.","estrellas":4,"fecha":"Hace 10 años","texto":"","avatar":"assets/resenas/perfil-166.png","medios":[]},{"nombre":"Victor R.","estrellas":5,"fecha":"Hace 11 años","texto":"","avatar":"assets/resenas/perfil-167.png","medios":[]}],"total":167,"media":4.8,"fecha":"21 de diciembre de 2026"};
+const pumo8=[{"archivo":"01-origen","categoria":"Origen","titulo":"Puglia, Italia","pie":"Primitivo del Salento de la bodega San Marzano.","alt":"Botella de Il Pumo frente a un viñedo al atardecer"},{"archivo":"02-perfil","categoria":"En boca","titulo":"Cuerpo pleno","pie":"Suave en boca, con un toque especiado.","alt":"El vino tinto de color rubí gira en la copa"},{"archivo":"03-aromas","categoria":"Aromas","titulo":"Cereza y ciruela","pie":"También se perciben notas de hierbas mediterráneas.","alt":"Cerezas, ciruelas y una rama de romero junto a la copa"},{"archivo":"04-maridaje","categoria":"Maridaje peruano","titulo":"Lomo saltado","pie":"Otras opciones de la casa son el osobuco y el queso manchego añejo.","alt":"Una copa de tinto y lomo saltado con papas y arroz"},{"archivo":"05-servicio","categoria":"Cómo servirlo","titulo":"De 16 a 18 °C","pie":"A esta temperatura se aprecian mejor sus notas frutales.","alt":"Vino tinto servido en una copa de cristal"}];
+const v7={"maps":"https://www.google.com/maps/place/La+Viniteca/@-12.1170401,-77.0360674,17z/data=!4m8!3m7!1s0x9105c836e9b4bc03:0x1d9cac82a8503008!8m2!3d-12.1170401!4d-77.0360674!9m1!1b1!16s%2Fg%2F1yj2pcnb6","reels":[["DfIOzCuvmFJ","Un brindis con Drappier","Champagne"],["DdAhAAAN0zb","La vendimia, antes de la copa","En el viñedo"],["DdiTEi9tZBO","Un paseo por La Viniteca","Miraflores"],["Dd1WaXQHGBE","De vuelta entre botellas","La tienda"]]};
+
+const htmlExt='target="_blank" rel="noopener noreferrer"';
+const play7='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4.1Q6 2.2 7.7 3.2l13 7.9q1.55.9 0 1.8l-13 7.9Q6 21.8 6 19.9Z"/></svg>';
+const icon7=(path)=>`<svg width="25" height="25" class="v-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const num7=n=>String(n).padStart(2,'0');
+const heroFoto7=v=>v.pic==='imagenes/0fe0f018c5d1e654.PNG'?'assets/notas-il-pumo.png':v.pic;
+const heroNombre7=v=>{
+  const s=esc(v.name),cortes=['para cada ocasión','para tu parrilla','para compartir y regalar'];
+  const linea=cortes.find(x=>s.endsWith(x));
+  return linea?s.slice(0,-linea.length)+`<em>${linea}</em>`:s;
+};
+const destino7=v=>v.url==='/10-vinos-y-espumantes'?url(C[10]):url(v);
+function portada7(){
+  const pie=['Miraflores, Lima','San Marzano · Puglia','La despensa italiana'];
+  return `<section class="hero v-hero" aria-roledescription="carrusel" aria-label="Selección de portada">
+  ${join(D.slides,(v,j)=>`<div class="slide ${j===hero?'show':''}" aria-hidden="${j!==hero}" ${j===hero?'':'inert'}>
+   ${img(heroFoto7(v),'','v-cava',j===hero)}
+   <div class="overlay"><div class="v-kicker">${pie[j]||'La Viniteca'}</div>
+   <h2>${heroNombre7(v)}</h2><p>${esc(v.desc)}</p>
+   <div class="v-links"><a href="${destino7(v)}" class="cta">${esc(v.button)} ${ic('arrow')}</a>
+   ${!j&&P[68]&&heroFoto7(v)==='assets/notas-il-pumo.png'?`<a class="v-under" href="${url(P[68])}">Descubrir Il Pumo</a>`:''}</div>
+   </div></div>`)}
+   <div class="v-hnav">${btn('left:hero','Portada anterior','prev')}<div class="dots">${join(D.slides,(v,j)=>`<button data-do="slide:${j}" aria-label="Ver ${esc(v.name)}" aria-pressed="${j===hero}" class="${j===hero?'sel':''}"></button>`)}</div>${btn('right:hero','Portada siguiente','next')}</div></section>`;
+}
+function confianza7(){
+ return `<div class="trust v-trust">
+ <a href="#/tiendas">${icon7('M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0')}Tienda en Miraflores</a>
+ <a href="${url(docs[1])}">${icon7('M2 17V5h13v12M2 17h2m4 0h8m4 0h2v-5l-4-4h-3M4 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0m12 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0')}Lima en 24 a 48 h</a>
+ <a href="${url(docs[1])}">${icon7('M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5')}Envíos a todo el Perú</a>
+ <a href="#/opiniones">${icon7('m12 2 3.1 6.4 7 .9-5.1 5 1.3 7L12 18l-6.3 3.3 1.3-7-5.1-5 7-.9Z')}<strong>${nota7}</strong> · ${mapa7.total} reseñas en Google</a></div>`;
+}
+function reels7(){
+ return `<section class="v-reels wrap" aria-label="Videos de La Viniteca"><div class="v-reelhead"><div><div class="v-kicker">En Instagram</div><h2>Dentro de La Viniteca</h2></div><div><a href="#/videos" class="v-under">Ver todos los videos</a><a class="v-under" href="https://www.instagram.com/laviniteca.pe/reels/" ${htmlExt}>@laviniteca.pe ↗</a></div></div>
+ <div class="v-tapes">${join(v7.reels,([slug,title,tag])=>`<a class="v-tape" href="https://www.instagram.com/laviniteca.pe/reel/${slug}/" ${htmlExt} aria-label="Ver en Instagram · ${esc(title)}">${img('assets/reels/'+slug+'.jpg','')}<i>${play7}</i><div><small>${esc(tag)}</small><b>${esc(title)}</b><span>Ver reel en Instagram ↗</span></div></a>`)}</div></section>`;
+}
+
+const nota7=String(mapa7.media).replace('.',',');
+const comentarios7=mapa7.filas.map((f,i)=>({...f,i})),textos7=comentarios7.filter(f=>f.texto);
+const citas7=[4,2,6,19,1,8,14].map(i=>comentarios7[i]).filter(r=>r?.texto);
+const portadaCitas7=[...new Set([...citas7,...textos7])];
+const stars7=n=>`<span class="v-stars" role="img" aria-label="${n} de 5 estrellas" style="--grado:${(n/5*100).toFixed(1)}%"><span aria-hidden="true">★★★★★</span></span>`;
+const firma7=f=>`<span class="v-autor"><b aria-hidden="true">${esc(f.nombre[0]||'·')}<img loading="lazy" decoding="async" width="36" height="36" src="${esc(f.avatar)}" alt=""></b><span><strong>${esc(f.nombre)}</strong><small>${esc(f.fecha.replace('Fecha de edición: ','Editada · '))}</small></span></span>`;
+function opinion7(i){
+ const f=portadaCitas7[i];
+ const larga=f.texto.length>171;
+ const breve=larga?f.texto.slice(0,161).replace(/\s+\S*$/,'').replace(/[,.…:;]+$/,'')+'…':f.texto;
+ const medios=f.medios.length?adjuntos9(f,true):'';
+ return `<div class="v-cita-main${medios?' v-con-visita':''}"><div class="v-cita-voz">${stars7(f.estrellas)}<blockquote>“${esc(breve)}”${larga?` <button data-v="texto:${f.i}">Leer más</button>`:''}</blockquote></div>${medios}<div class="v-linea">${firma7(f)}</div></div>`;
+}
+function resumen7(){
+ return `<div class="v-calificacion"><div class="v-kicker">Reseñas de Google</div>
+ <div class="v-nota"><strong>${nota7}</strong><div>${stars7(mapa7.media)}<small>${mapa7.total} valoraciones</small></div></div>
+ <a class="v-under" href="#/opiniones">Ver las ${mapa7.total} reseñas ${ic('arrow')}</a></div>`;
+}
+function escaparate7(){
+ return `<section class="quotes v-escaparate" aria-label="Lo que dicen de La Viniteca"><div class="narrow v-split">${resumen7()}
+ <div class="v-cita" data-pos="0" aria-roledescription="carrusel" aria-label="Comentarios de clientes"><div class="v-current" aria-live="polite">${opinion7(0)}</div><div class="v-controls">${nav7('cita','Comentario')}<span>01 / ${portadaCitas7.length}</span></div></div></div></section>`;
+}
+function unaOpinion7(f){
+ const contenido=f.texto?`<p dir="auto">${esc(f.texto)}</p>`:f.medios.length?'':'<small class="v-solo">Solo calificación</small>';
+ return `<article class="v-resena${f.medios.length?' v-con-adjuntos':''}" data-resena="${f.i}"><div class="v-linea">${firma7(f)}${stars7(f.estrellas)}</div>${contenido}${adjuntos9(f)}</article>`;
+}
+function paginaOpiniones7(){
+ const tipo=tipoInicial9(),lista=comentarios7.filter(f=>incluir9(f,tipo));
+ return crumbs('Opiniones')+`<section class="v-resenas wrap"><div class="v-mast"><div><div class="v-kicker">La Viniteca · Miraflores</div><h1>Opiniones de clientes</h1>
+ <div class="v-nota"><strong>${nota7}</strong><div>${stars7(mapa7.media)}<small>${mapa7.total} valoraciones en Google</small></div></div>
+ <div class="v-procedencia"><a href="${esc(v7.maps)}" ${htmlExt} class="v-under">Ver en Google Maps ↗</a>
+ <details class="v-desglose"><summary>Ver puntuaciones</summary><div class="v-counts" aria-label="Distribución de calificaciones">${join([5,4,3,2,1],n=>{
+ const total=comentarios7.filter(x=>x.estrellas===n).length;
+ return `<button data-v="filtro:${n}" aria-label="${n} ${n===1?'estrella':'estrellas'}, ${total} ${total===1?'valoración':'valoraciones'}" aria-pressed="false" ${!total?'disabled':''}><span>${n} ★</span><i><b style="width:${total*100/mapa7.total}%"></b></i><span>${total}</span></button>`;
+ })}</div></details></div></div>
+ ${portadaVisitas9()}</div>
+ <div class="v-library">${atajos9(tipo)}<div class="v-filtros">
+ <label class="v-busca">${ic('search')}<input id="v-term" type="search" maxlength="90" placeholder="Buscar en las reseñas" aria-label="Buscar en las reseñas"></label>
+ <select id="v-stars" aria-label="Puntuación"><option value="0">Todas las estrellas</option>${join([5,4,3,2,1],n=>`<option value="${n}">${n} ${n===1?'estrella':'estrellas'}</option>`)}</select>
+ <select id="v-tipo" aria-label="Contenido">${join(tipos9,([k,t])=>`<option value="${k}" ${k===tipo?'selected':''}>${t}</option>`)}</select>
+ <select id="v-orden" aria-label="Ordenar opiniones"><option value="fuente">Orden de Google</option><option value="alta">Mayor puntuación</option><option value="baja">Menor puntuación</option></select></div>
+ <div class="v-linea v-result"><span role="status" id="v-count">${cantidad9(lista)}</span><button data-v="limpiar" ${tipo==='todo'?'hidden':''}>Limpiar filtros</button></div>
+ <div class="v-grid" id="v-list">${join(lista,unaOpinion7)}</div>
+ <p class="v-source">Reseñas de Google Maps consultadas el ${mapa7.fecha}. La antigüedad de cada valoración corresponde al día de la consulta.</p></div>
+ <details class="v-facebook"><summary>Opiniones de Facebook (${reviewQuotes.length})</summary><p>Estas opiniones se muestran por separado de la puntuación de Google.</p><div class="v-grid">${join(reviewQuotes,([c,n])=>`<article class="v-resena"><strong>${esc(n)}</strong><p>${esc(c)}</p></article>`)}</div></details>
+ <a class="v-under" href="${url(C[10])}">Explorar vinos ${ic('arrow')}</a></section>`;
+}
+function buscar7(){
+ const buscador=$('#v-term');
+ if(!buscador)return;
+ const puntuacion=Number($('#v-stars').value),tipo=$('#v-tipo').value,orden=$('#v-orden').value,consulta=norm(buscador.value).trim();
+ const lista=comentarios7.filter(f=>(!puntuacion||puntuacion===f.estrellas)&&incluir9(f,tipo)&&(!consulta||norm([f.nombre,f.texto,...f.medios.map(m=>m.alt)].join(' ')).includes(consulta)));
+ if(orden!=='fuente')lista.sort((a,b)=>(orden==='alta'?-1:1)*(a.estrellas-b.estrellas));
+ $('#v-list').innerHTML=join(lista,unaOpinion7)||'<p class="v-empty">No hay opiniones que coincidan con estos filtros.</p>';
+ $('#v-count').textContent=cantidad9(lista);
+ actualizarAtajos9(tipo);
+ $('.v-result button').hidden=!(consulta||puntuacion||tipo!=='todo'||orden!=='fuente');
+ $$('.v-counts [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='filtro:'+puntuacion));
+}
+document.addEventListener('input',e=>{if(e.target.id==='v-term')buscar7()});
+document.addEventListener('change',e=>{if(['v-stars','v-tipo','v-orden'].includes(e.target.id))buscar7()});
+
+
+function pendienteVino7(p){
+  const titulo=p.name.match(/\b(?:19|20)\d{2}\b/)?.[0],anada=p.features.Añada;
+  return titulo&&anada&&titulo!==String(anada)?'<p class="v-aviso">Consulta la añada disponible antes de comprar.</p>':'';
+}
+function videoteca7(){
+ const visita=comentarios7.find(f=>incluir9(f,"videos"));
+ return crumbs('Videos')+'<div class="v-videoteca">'+reels7()+'<section class="wrap v-visita"><div class="v-kicker">Google Maps · Visita a la tienda</div><h2>Una visita en tres videos</h2>'+firma7(visita)+adjuntos9(visita)+'<a href="#/opiniones" class="v-under">Opiniones de clientes '+ic('arrow')+'</a></section></div>';
+}
+function nav7(action,title){
+ return `<button type="button" data-v="${action}:-1" aria-label="${title} anterior">${ic('prev')}</button><button type="button" data-v="${action}:1" aria-label="${title} siguiente">${ic('next')}</button>`;
+}
+// Un enlace de la lámina abre la escena por nombre. La ficha normal conserva la foto de catálogo.
+function vistaInicial8(p){
+ const vista=route()[1].get('vista');
+ return vista?Math.max(0,fotos7(p).findIndex(f=>f.escena?.archivo===vista)):0;
+}
+function fotos7(p){
+ const out=[],add=(src,title,modo='studio',pos='50% 50%',dest=0,origen='')=>{
+   if(src&&!out.some(item=>item.src===src))out.push({src,title,modo,pos,dest,origen});
+ };
+ for(const [i,src] of p.pics.entries())add(src,i?'Vista '+(i+1):p.id===596?'Canasta completa':p.id===405?'Set completo':p.features.Cepa?'Botella':'Vista principal');
+ if(p.id===68&&p.pics[0]==='fotos/72.jpg'&&p.features.Cepa==='Primitivo'&&p.features.País==='Italia'&&p.features.Bodega==='San Marzano'){
+   for(const escena of pumo8){
+     const src='assets/il-pumo/'+escena.archivo+'.jpg';
+     if(!out.some(f=>f.src===src))out.push({src,title:escena.categoria+' · '+escena.titulo,modo:'scene',pos:'50% 50%',escena});
+   }
+ }else if(p.id===596&&p.pics[0]==='fotos/1036.jpg'){
+   for(const [id,src,title] of [[109,'113.jpg','Cuvelier Los Andes · Malbec Rosé'],[175,'179.jpg','Aceite de oliva al tartufo bianco'],[194,'198.jpg','Vinagre balsámico de Módena'],[558,'928.png','Passata di pomodoro'],[189,'193.jpg','Jugo de limón']]){
+     if(P[id]?.pics[0]==='fotos/'+src)add(P[id].pics[0],title,'studio','50% 50%',0,P[id].features.País);
+   }
+ }
+ // Se da prioridad a todas las fotos que se suban en el editor.
+ return out.slice(0,Math.max(6,p.pics.length));
+}
+function galeria7(p,ampliada=false,pos=0){
+ const fotos=fotos7(p),total=fotos.length;
+ if(!total)return '<div class="v-sin-foto">Fotografía pendiente</div>';
+ const n=(pos+total)%total,act=fotos[n];
+ const foto=(f,main=false)=>`<img src="${esc(!main&&f.escena?'assets/il-pumo/'+f.escena.archivo+'-mini.jpg':f.src)}" class="${main?'mainImg':'v-preview'} ${f.modo}" style="object-position:${ampliada&&main?'center':f.pos}" alt="${main?esc(f.escena?f.escena.alt+' · Escena ilustrativa':p.name+' · '+f.title):''}" loading="${main?'eager':'lazy'}" draggable="false">`;
+ const marco=VNO.origen(act.origen||p.features.País,act.src);
+ const primera=marco.sello,e=act.escena;
+ const rotulo=e?`<span class="v-epigrafe" aria-hidden="true"><span>${esc(e.categoria)}</span><strong>${esc(e.titulo)}</strong></span>`:'';
+ return `<div class="gallery v-gallery${ampliada?' v-wide':''}${fotos.some(f=>f.escena)?' v-modelo':''}" data-sku="${p.id}" data-pos="${n}" role="region" aria-label="Galería de ${esc(p.name)}" aria-roledescription="carrusel">
+  <div class="v-frame">
+    <button type="button" data-v="${ampliada?'lupa':'ampliar'}" class="mainPic${marco.clase}" aria-label="${ampliada?'Acercar o alejar':'Ampliar imagen'}" ${e?'aria-description="'+esc(e.alt+' · Escena ilustrativa')+'"':''}>${primera}${foto(act,true)}${rotulo}${ic('zoom')}</button>
+    ${total>1?`<div class="v-arrows">${nav7('foto','Imagen')}</div>`:''}
+  </div>
+  ${total>1?`<div class="v-pie" aria-live="polite" aria-atomic="true"><span>${num7(n+1)} <i>/ ${num7(total)}</i></span><span>${e?'<span class="v-lectura">'+esc(act.title)+'. </span>'+esc(e.pie):esc(act.title)}${act.dest?` · <a href="${url(P[act.dest])}">Ver pack</a>`:''}</span></div>
+  <div class="thumbs" style="--v-count:${total}">${join(fotos,(f,i)=>`<button type="button" data-v="elegir:${i}" aria-label="Foto ${i+1} de ${total} · ${esc(f.title)}" aria-pressed="${n===i}">${foto(f)}</button>`)}</div>`:''}
+ ${fotos.some(f=>f.escena)?'<small class="v-credito">Foto original de la botella y cinco escenas ilustrativas creadas con IA.</small>':''}</div>`;
+}
+function girar7(gallery,n){
+ if(!gallery)return;
+ const p=P[gallery.dataset.sku];
+ if(!p||fotos7(p).length<2)return;
+ const focused=gallery.contains(document.activeElement)?document.activeElement.dataset.v:null;
+ const base=document.createElement('template');
+ base.innerHTML=galeria7(p,gallery.classList.contains('v-wide'),n);
+ const next=base.content.firstElementChild;
+ gallery.dataset.pos=next.dataset.pos;
+ gallery.querySelector('.mainPic').replaceWith(next.querySelector('.mainPic'));
+ gallery.querySelector('.v-pie').innerHTML=next.querySelector('.v-pie').innerHTML;
+ gallery.querySelectorAll('.thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===+next.dataset.pos));
+ if(focused==='ampliar'||focused==='lupa')gallery.querySelector('.mainPic').focus({preventScroll:true});
+}
+function resenaPaso7(box,delta){
+ const pos=(+box.dataset.pos+delta+portadaCitas7.length)%portadaCitas7.length;
+ box.dataset.pos=pos;
+ box.querySelector('.v-current').innerHTML=opinion7(pos);
+ box.querySelector('.v-controls span').textContent=num7(pos+1)+' / '+portadaCitas7.length;
+}
+function sale7(){return `<a href="#/opiniones" class="v-confianza">${stars7(mapa7.media)} <span>${nota7} · ${mapa7.total} opiniones sobre La Viniteca en Google</span></a>`}
+function tabOpiniones7(p){
+ return `<div class="v-tab-google"><div><h3>Opiniones sobre la tienda</h3><p>Las valoraciones de Google corresponden a La Viniteca en Miraflores.</p>${sale7()}</div><a href="${esc(official(p))}" target="_blank" rel="noopener noreferrer" class="v-under">${p.own?'Contactar a La Viniteca':'Opinar sobre este producto'} ↗</a></div>`;
+}
+let swipe7=null,bloqueo7=0,zonaBloqueada7=null;
+document.addEventListener('touchstart',e=>{
+ const area=e.target.closest('.v-frame,.v-cita,.v-hero,.v-lienzo');
+ if(!area||e.touches.length!==1){swipe7=null;return}
+ swipe7=[area,e.touches[0].clientX,e.touches[0].clientY];
+},{passive:true});
+document.addEventListener('touchcancel',()=>swipe7=null,{passive:true});
+document.addEventListener('touchend',e=>{
+ if(!swipe7||e.changedTouches.length!==1)return;
+ const [area,x,y]=swipe7;swipe7=null;
+ const dx=x-e.changedTouches[0].clientX;
+ if(Math.abs(dx)<40||Math.abs(dx)<1.5*Math.abs(y-e.changedTouches[0].clientY))return;
+ const delta=dx>0?1:-1;
+ if(area.classList.contains('v-lienzo'))pasarVisita9(delta);
+ else if(area.classList.contains('v-frame')){
+   const g=area.closest('.gallery');girar7(g,+g.dataset.pos+delta);
+ }else if(area.classList.contains('v-hero')){clearInterval(auto);turnHero(delta)}
+ else resenaPaso7(area,delta);
+ bloqueo7=Date.now()+350;zonaBloqueada7=area;
+},{passive:true});
+document.addEventListener('click',e=>{
+ if(Date.now()<bloqueo7&&zonaBloqueada7?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();return}
+ const b=e.target.closest('[data-v]');if(!b)return;
+ const [a,k]=b.dataset.v.split(':'),i=Number(k),g=b.closest('.gallery');
+ if(a==='visita')abrirVisita9(i,b);
+ if(a==='pasovisita')pasarVisita9(i);
+ if(a==='tipo'){$('#v-tipo').value=k;buscar7()}
+ if(a==='foto'||a==='elegir')girar7(g,a==='foto'?+g.dataset.pos+i:i);
+ if(a==='ampliar'){
+  const p=P[g.dataset.sku];
+  if(dialog.open){
+   dialog.querySelector('.quick')?.setAttribute('hidden','');
+   dialog.insertAdjacentHTML('beforeend',galeria7(p,true,+g.dataset.pos));
+   dialog.classList.add('v-viewer');dialog.querySelector('.v-wide .mainPic').focus({preventScroll:true});
+  }else modal(galeria7(p,true,+g.dataset.pos),'v-viewer');
+ }
+ if(a==='lupa')b.classList.toggle('v-plus');
+ if(a==='texto')modal(unaOpinion7(comentarios7[i])+'<a class="v-under" href="#/opiniones">Ver todas las opiniones</a>','v-display');
+ if(a==='cita')resenaPaso7(b.closest('.v-cita'),i);
+ if(a==='limpiar'){
+   $('#v-term').value='';$('#v-stars').value='0';$('#v-tipo').value='todo';$('#v-orden').value='fuente';buscar7();
+ }
+ if(a==='filtro'){$('#v-stars').value=$('#v-stars').value===k?'0':k;buscar7();b.closest('details').open=false;$('.v-desglose summary').focus({preventScroll:true})}
+},true);
+function cerrarVista7(){
+ const vista=dialog.querySelector('.v-wide');
+ if(!vista)return false;
+ const quick=dialog.querySelector('.quick');
+ const g=quick?quick.querySelector('.gallery'):main.querySelector('.gallery');
+ girar7(g,+vista.dataset.pos);
+ if(!quick)return false;
+ vista.remove();dialog.classList.remove('v-viewer');quick.hidden=false;
+ g.querySelector('.mainPic').focus({preventScroll:true});return true;
+}
+document.addEventListener('keydown',e=>{
+ if(!['ArrowRight','ArrowLeft','Escape'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='Escape'){
+   if(dialog.open&&cerrarVista7())e.preventDefault();
+   return;
+ }
+ const delta=e.key==='ArrowRight'?1:-1;
+ if(dialog.open&&dialog.classList.contains('v-fototeca')){e.preventDefault();pasarVisita9(delta);return}
+ if(e.target.closest('.v-cita')){e.preventDefault();resenaPaso7(e.target.closest('.v-cita'),delta);return}
+ if(e.target.closest('.v-hero')){e.preventDefault();clearInterval(auto);turnHero(delta);return}
+ const box=(dialog.open?dialog:main).querySelector('.v-wide')||e.target.closest('.v-gallery')||(dialog.open?dialog:main).querySelector('.v-gallery');
+ if(box){e.preventDefault();girar7(box,+box.dataset.pos+delta)}
+});
+
+// Una foto pertenece siempre a una única valoración, incluso si no se escribió un comentario.
+const album9=comentarios7.flatMap(autor=>autor.medios.filter(m=>m.foto).map(medio=>({autor,medio})));
+const videos9=comentarios7.flatMap(f=>f.medios.filter(m=>m.duracion));
+const incluir9=(f,t)=>t==='todo'||(t==='texto'&&!!f.texto)||(t==='votos'&&!f.texto&&!f.medios.length)
+  ||(t==='fotos'&&f.medios.some(m=>m.foto))||(t==='videos'&&f.medios.some(m=>m.duracion));
+const tipos9=[['todo','Todas las opiniones'],['fotos','Con fotos'],['videos','Con videos'],['texto','Con comentario'],['votos','Solo estrellas']]
+ .map(([tipo,rotulo])=>[tipo,rotulo+' ('+comentarios7.filter(f=>incluir9(f,tipo)).length+')']);
+function tipoInicial9(){
+ const k=route()[1].get('contenido');
+ return tipos9.some(([tipo])=>tipo===k)?k:'todo';
+}
+const cantidad9=lista=>lista.length+' de '+mapa7.total+' valoraciones';
+const camara9=icon7('M4 6.5h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
+const retrato9=(m,prioridad=false)=>`<img src="${esc(m.mini)}" alt="${esc(m.alt)}" loading="${prioridad?'eager':'lazy'}" decoding="async">`;
+const posicion9=m=>album9.findIndex(x=>x.medio===m);
+function portadaVisitas9(){
+ // Tres ángulos del local. Al abrir la colección se identifica el crédito de cada toma.
+ const seleccion=['005-1','103-1','010-1'].map(id=>album9.find(x=>x.medio.foto.endsWith('visita-'+id+'.jpg'))).filter(Boolean);
+ return `<div class="v-muestra" role="group" aria-label="Fotos de clientes en La Viniteca">${join(seleccion,({autor,medio},j)=>`<button type="button" data-v="visita:${posicion9(medio)}" aria-label="${esc(j===0?'Abrir galería de '+album9.length+' fotos':'Ampliar foto')} · ${esc(medio.alt)} · ${esc(autor.nombre)}">${retrato9(medio,true)}${j===0?`<span>${camara9}Ver ${album9.length} fotos</span>`:''}</button>`)}</div>`;
+}
+function atajos9(k){
+ const items=[['todo','Todas',''],['fotos',album9.length+' fotos',camara9],['videos',videos9.length+' videos',play7]];
+ return `<div class="v-atajos" role="group" aria-label="Filtrar por imágenes o videos">${join(items,([tipo,texto,icono])=>`<button type="button" data-v="tipo:${tipo}" aria-pressed="${tipo===k}">${icono}${texto}</button>`)}</div>`;
+}
+function actualizarAtajos9(tipo){
+ $$('.v-atajos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='tipo:'+tipo));
+ const params=route()[1];
+ if(tipo==='todo')params.delete('contenido');else params.set('contenido',tipo);
+ const destino='#/opiniones'+(params.size?'?'+params.toString():'');
+ if(location.hash!==destino&&location.protocol!=='file:')history.replaceState(history.state,'',destino);
+}
+function adjuntos9(f,portada=false){
+ if(!f.medios.length)return '';
+ const fotos=f.medios.filter(m=>m.foto),videos=f.medios.filter(m=>m.duracion);
+ let salida='';
+ if(fotos.length){
+   const grupo=portada?[fotos[0]]:fotos;
+   const cantidad=fotos.length+(fotos.length===1?' foto':' fotos');
+   const botones=join(grupo,(m,j)=>`<button type="button" class="v-foto-cliente" data-v="visita:${posicion9(m)}" aria-label="Ampliar foto ${j+1} de ${fotos.length} de ${esc(f.nombre)} · ${esc(m.alt)}">${retrato9(m)}${portada?`<span>${camara9}${cantidad}</span>`:''}</button>`);
+   salida+=`<div class="v-tomas v-tomas-${grupo.length}">${botones}</div>`;
+ }
+ if(videos.length){
+   const clips=join(videos,(m,j)=>`<a href="${esc(m.url)}" ${htmlExt} aria-label="Ver video ${j+1} de ${esc(f.nombre)} en Google Maps · ${esc(m.alt)}">${retrato9(m)}<i>${play7}</i><span>${esc(m.duracion)} ↗</span></a>`);
+   salida+=`<div class="v-videolinks" aria-label="Videos de la visita en Google Maps">${clips}</div>`;
+ }
+ if(!portada){
+   const n=f.medios.length;
+   const texto=videos.length?'Ver en Google Maps ↗':'Fotos en Google Maps ↗';
+   const etiqueta=videos.length?n+(n===1?' video':' videos'):n+(n===1?' foto':' fotos');
+   salida+=`<div class="v-pie-visita"><span>${etiqueta}</span><a href="${esc(f.medios[0].url)}" ${htmlExt}>${fotos.length===1?'Foto en Google Maps ↗':texto}</a></div>`;
+ }
+ return salida;
+}
+// El visor mantiene la foto sin recorte y cambia foto, autor, texto y enlace juntos.
+let recorrido9=[],indice9=0;
+function abrirVisita9(i,boton){
+ const inicio=album9[i];
+ if(!inicio)return;
+ const todas=!!boton.closest('.v-muestra');
+ // La panorámica arranca en la portada del álbum. Una tarjeta se limita a su autor.
+ const portada=album9.findIndex(x=>x.medio.foto.endsWith('visita-005-1.jpg'));
+ recorrido9=todas?[...album9.slice(portada),...album9.slice(0,portada)]:album9.filter(x=>x.autor===inicio.autor);
+ indice9=recorrido9.indexOf(inicio);
+ if(indice9<0)return;
+ const unica=recorrido9.length===1;
+ modal(`<div class="v-visor" role="group" aria-label="Fotografías de las reseñas de La Viniteca">
+  <div class="v-lienzo"><div class="v-obra"></div><div class="v-pasos" ${unica?'hidden':''}>${nav7('pasovisita','Foto de cliente')}<span></span></div></div>
+  <div class="v-historia" aria-live="polite" aria-atomic="true"></div></div>`,'v-fototeca');
+ pasarVisita9(0);
+}
+function pasarVisita9(delta){
+ const total=recorrido9.length;
+ if(!total||!dialog.open||!dialog.classList.contains('v-fototeca'))return;
+ indice9=(indice9+delta+total)%total;
+ const {autor:f,medio:m}=recorrido9[indice9];
+ dialog.querySelector('.v-obra').innerHTML=`<img src="${esc(m.foto)}" alt="${esc(m.alt)}" decoding="sync">`;
+ dialog.querySelector('.v-pasos span').textContent=num7(indice9+1)+' / '+num7(total);
+ const detalle=total===album9.length?' · Galería':' · Visita';
+ const historia=dialog.querySelector('.v-historia');
+ historia.innerHTML=`<div class="v-kicker">Google Maps${detalle}</div>${firma7(f)}${stars7(f.estrellas)}${f.texto?`<p dir="auto">${esc(f.texto)}</p>`:''}<a class="v-under" href="${esc(m.url)}" ${htmlExt}>Ver foto en Google Maps ↗</a>`;
+ historia.scrollTop=0;
+ dialog.scrollTop=0;
+}
+document.addEventListener('error',e=>{
+ if(e.target.matches?.('.v-autor img'))e.target.remove();
+},true);
+document.addEventListener('click',e=>{
+ const menu=document.querySelector('.v-desglose[open]');
+ if(menu&&!menu.contains(e.target))menu.open=false;
+});
+
 function home(){
- return `<div class="hero" aria-roledescription="carrusel" aria-label="Selección de portada">${join(D.slides,(v,j)=>`<div class="slide ${j===hero?'show':''}" aria-hidden="${j!==hero}">${img(v.pic,'','',true)}<div class="overlay"><h2>${esc(v.name)}</h2><p>${esc(v.desc)}</p><a href="${url(v)}" class="cta">${esc(v.button)} ${ic('arrow')}</a></div></div>`)}${shift('hero')}<div class="dots">${join(D.slides,(v,j)=>`<button data-do="slide:${j}" aria-label="Ver ${esc(v.name)}" class="${j===hero?'sel':''}"></button>`)}</div></div>
- <div class="trust">${join(['Tienda en Miraflores, con asesoría personalizada','Entrega en Lima en 24 a 48 h','Despacho a todo el Perú','Recomendado por el 100 % (37 opiniones en Facebook)'],n=>'<span>'+n+'</span>')}</div>
- <section class="quotes"><div class="narrow">${section('Lo que dicen de La Viniteca','Opiniones de nuestros clientes')}
- <div class="opinions">${join(reviewQuotes,([s,n],i)=>`<article><p>“${s}”</p><b>${n}</b><div>· Opinión en Facebook · <button data-do="opinion:${i}">Ver opinión</button></div></article>`)}</div></div></section>
- <section class="narrow occasion">${section('Compra por ocasión','Elige según lo que vas a hacer y te llevamos directo.')}
+ return `${portada7()}${confianza7()}${escaparate7()}
+ <section class="narrow occasion">${section('Compra por ocasión','Encuentra una botella para tu próxima mesa.')}
  <div class="reasons">${join(occasions,([i,k,n,t])=>`<a href="${url(C[i])}">${ic(k)}<b>${n}</b><span>${t}</span></a>`)}</div></section>
- <div class="wrap home"><section>${section('COMPRA POR CATEGORIA','Encuentra rápidamente lo que buscas')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
+ <div class="wrap home"><section>${section('Compra por categoría','Encuentra rápidamente lo que buscas')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
  <div class="two">${banner(docs[6],'67405f959709d0f6','Catas & Eventos')}${banner(docs[7],'a59cf7e8efe6ba00','Canal HORECA')}</div>
- <section>${section('SELECCIONES DE LA VINITECA','Descubre vinos, espumantes y productos gourmet')}<div id="pick">${choices('pick')}</div></section>
- <section>${section('Nuestros productos con descuentos','Revisa nuestras ofertas')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
+ <section>${section('La selección de La Viniteca','Descubre vinos, espumantes y productos gourmet')}<div id="pick">${choices('pick')}</div></section>
+ </div>${reels7()}<div class="wrap home"><section>${section('Ofertas de la tienda','Revisa nuestras ofertas')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
  <div class="mosaic">${banner(C[226],'07d0fd4c68234780','Ofertas')}${banner(C[162],'7b748d265d247240','Espumantes')}${banner(C[218],'64e19f74152325f1','Vinos Premium')}${banner(C[203],'114c4bc7d8dfdfb7','Gourmet')}</div>
- <section>${section('VINOS POR CATEGORÍA','Tintos, blancos, rosados, espumantes y más')}<div id="kind">${choices('kind')}</div></section>
- <section>${section('Los Mas Vendidos','Nuestros Los Mas Vendidos')}${track(ids(best),'five')}</section>
- <section>${blog()}<a class="allBlog" href="#/blog">All blogs ›</a></section></div>
+ <section>${section('Vinos por categoría','Tintos, blancos, rosados, espumantes y más')}<div id="kind">${choices('kind')}</div></section>
+ <section>${section('Los más vendidos','')}${track(ids(best),'five')}</section>
+ <section>${blog()}<a class="allBlog" href="#/blog">Leer el blog ›</a></section></div>
  <section class="discounts"><div class="narrow"><small>LA VINITECA</small><a href="${url(C[226])}" class="allDeals">Ver todas las ofertas →</a>${section('Selección en oferta','')}${block(sales.slice(0,4),'four','special')}</div></section>
- <section class="faq narrow">${section('PREGUNTAS FRECUENTES')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>`;
+ <section class="faq narrow">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>`;
 }
 
 const crumbs=(n,par=[])=>`<div class="crumbs"><a href="#/">${ic('home')} Inicio</a>${join(par,n=>n?link(n):'')}<span>${esc(n)}</span></div>`;
@@ -164,20 +535,21 @@ function listing(c,list,title){
  ${pages>1?`<div class="white pagination"><span>Mostrando ${from+1}–${Math.min(arr.length,from+12)} de ${arr.length} artículo(s)</span><div>${pg>1?go(pg-1,'‹ Anterior'):''}${nav}${pg<pages?go(pg+1,'Siguiente ›'):''}</div></div>`:''}</div></div>`;
 }
 const dataSheet=p=>`<dl>${join(Object.entries({...p.features,...(p.ref?{Referencia:p.ref}:{})}),([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)}</dl>`;
-const attributes=p=>`<div class="attrs">${join(['País','Cepa','Añada','Alcohol'].filter(k=>p.features[k]),k=>`<div><small>${k}</small>${esc(p.features[k])}</div>`)}</div>`;
+const attributes=p=>`<div class="attrs">${join(['País','Cepa','Añada','Alcohol'].filter(k=>p.features[k]&&(k!=='Añada'||!p.name.match(/\b(?:19|20)\d{2}\b/)||p.name.includes(String(p.features[k])))),k=>`<div><small>${k}</small>${esc(p.features[k])}</div>`)}</div>`;
 const qty=(p,cart=false)=>`<div class="qty"><span>CANTIDAD</span><input aria-label="Cantidad de ${esc(p.name)}" type="number" value="${cart?basket[p.id]:minQ(p)}" min="${minQ(p)}" max="${p.stock}" data-quantity="${p.id}" data-cart="${cart}"><button data-do="qty:-1" aria-label="Restar una unidad">−</button><button data-do="qty:1" aria-label="Sumar una unidad">+</button></div>`;
 const buy=p=>`<div class="buy">${ok(p)?qty(p):''}<div class="buyrow"><button type="button" class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ic('cart')} ${ok(p)?'Añadir al carrito':p.stock?'Mínimo no disponible':'Agotado'}</button>${heart(p)}${comp(p)}</div></div>
- <div class="stock">${ok(p)?'En Stock '+p.stock+' Disponibles Restantes':p.stock?'Solo hay '+p.stock+' unidades. Compra mínima de '+p.min+'.':'Sin existencias'}</div>`;
+ <div class="stock">${ok(p)?'En stock · '+p.stock+' disponibles':p.stock?'Solo hay '+p.stock+' unidades. Compra mínima de '+p.min+'.':'Sin existencias'}</div>`;
 function product(p,quick=false){
  const related=p.accessories.length?ids(p.accessories):D.products.filter(o=>o.id!==p.id&&ok(o)).map(o=>[o,(o.category===p.category&&o.category!==2?4:0)+['Bodega','Cepa','Color','País'].reduce((s,k,i)=>s+(o.features[k]&&o.features[k]===p.features[k]?4-i:0),0)+o.groups.filter(i=>i!==2&&p.groups.includes(i)).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12);
- const body=`<div class="detail white ${quick?'quick':''}"><div class="gallery"><button data-do="zoom:${p.id}" class="mainPic" aria-label="Ampliar imagen">${img(p.pics[0],p.name,'mainImg',true)}${ic('zoom')}</button><div class="thumbs">${join(p.pics,(src,j)=>`<button data-do="photo:${p.id}:${j}" aria-label="Foto ${j+1}">${img(src,p.name)}</button>`)}</div></div>
- <div class="info"><h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span class="vn-tax">Impuestos incluidos</span></div><div class="short">${p.short}</div>${buy(p)}
- ${quick?link(p,'Ver todos los detalles →'):`${shareProduct(p)}<div class="reassure"><b>Recomendado por el 100 % (37 opiniones en Facebook)</b><p>Entrega en Lima en 24 a 48 h. Despachamos a todo el Perú.</p><p>Si llega dañado o incorrecto, avísanos dentro de las 48 h.</p><p>Precio con impuestos incluidos. Venta solo a mayores de 18 años.</p><p>Atención de lunes a sábado, de 9 a. m. a 6 p. m. Tienda en Miraflores.</p></div><div class="policies">${link(docs[3],'Política De Seguridad')}${link(docs[1],'Política De Envío')}${link(docs[1],'Política De Devolución')}</div>`}</div></div>`;
+
+ const body=`<div class="detail white ${quick?'quick':''}">${galeria7(p,false,quick?0:vistaInicial8(p))}
+ <div class="info">${p.features.Bodega?`<div class="v-kicker">${esc([p.features.Bodega,p.features.Región].filter(Boolean).join(" · "))}</div>`:""}<h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span class="vn-tax">Impuestos incluidos</span></div>${pendienteVino7(p)}${buy(p)}<div class="short">${p.short}</div>
+ ${quick?link(p,'Ver todos los detalles →'):`${shareProduct(p)}<div class="reassure">${sale7()}<p>Entrega en Lima en 24 a 48 h. Despachamos a todo el Perú.</p><p>Si llega dañado o incorrecto, avísanos dentro de las 48 h.</p><p>Precio con impuestos incluidos. Venta solo a mayores de 18 años.</p><p>Atención de lunes a sábado, de 9 a. m. a 6 p. m. Tienda en Miraflores.</p></div><div class="policies">${link(docs[3],'Política De Seguridad')}${link(docs[1],'Política De Envío')}${link(docs[1],'Política De Devolución')}</div>`}</div></div>`;
  if(quick)return body;
  return crumbs(p.name,chain(p.category))+`<div class="wrap">${body}<div class="mobileBuy"><b>${money(p.price)}</b><button class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ok(p)?'Añadir al carrito':'No disponible'}</button></div>
- <section class="white specs"><div class="tabs">${join(['Descripción','Detalles del producto','Reviews'],(t,i)=>`<button data-do="spec:${i}" class="${!i?'sel':''}">${t}</button>`)}</div>
+ <section class="white specs"><div class="tabs">${join(['Descripción','Detalles del producto','Opiniones'],(t,i)=>`<button data-do="spec:${i}" class="${!i?'sel':''}">${t}</button>`)}</div>
  <div class="spec prose">${p.long||p.short||dataSheet(p)}</div>
- <div class="spec" hidden>${p.ref||Object.keys(p.features).length?dataSheet(p):'<p>'+esc(p.name)+'</p>'}</div><div class="spec" hidden><a href="${esc(official(p))}" target="_blank" rel="noopener noreferrer">Escriba su opinión en La Viniteca ↗</a></div></section>
+ <div class="spec" hidden>${p.ref||Object.keys(p.features).length?dataSheet(p):'<p>'+esc(p.name)+'</p>'}</div><div class="spec" hidden>${tabOpiniones7(p)}</div></section>
  <section class="related">${section('Productos relacionados')}${track(related,'five')}</section></div>`;
 }
 function article(t,post=false){
@@ -224,6 +596,8 @@ function shareProduct(p){
 function resolvePage(){
  const [path,params]=route(),item=path.match(/^\/(?:[^/]+\/)?(\d+)-[^/]+\.html$/),cat=path.match(/^\/(\d+)-/),page=path.match(/^\/content\/(\d+)-/),post=path.match(/^\/blog\/post\/(\d+)/);
  const q=(params.get('q')||params.get('s')||'').slice(0,120);
+ if(path==='/videos')return ['Videos · La Viniteca',videoteca7()];
+ if(path==='/opiniones')return ['Opiniones de clientes · La Viniteca',paginaOpiniones7()];
  if(path==='/')return ['La Viniteca | Vinos y espumantes en Perú',home()];
  if(item&&P[+item[1]]){const p=P[+item[1]];return [p.title||p.name,product(p),p.meta]}
  if(cat&&C[+cat[1]]){const c=C[+cat[1]];return [c.name,listing(c,ids(c.items)),c.meta]}
@@ -265,14 +639,14 @@ function render(top=true){
  const match=page.match(/\/(\d+)-[^/]+\.html$/);
  if(top&&match&&P[+match[1]])trackCommerce('ViewContent',[[+match[1],1]]);
  if(top&&page==='/pedido'&&count())trackCommerce('InitiateCheckout',Object.entries(basket));
- if($('.hero')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(D.look?.motion==='auto'&&$('.hero')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   auto=setInterval(()=>{if(!document.hidden&&!dialog.open&&!$('.hero')?.matches(':hover,:focus-within'))turnHero(1)},6800);
  }
 }
 function turnHero(delta){
  hero=(hero+delta+D.slides.length)%D.slides.length;
- $$('.dots button').forEach((e,i)=>e.classList.toggle('sel',i===hero));
- $$('.slide').forEach((e,i)=>{e.classList.toggle('show',i===hero);e.setAttribute('aria-hidden',i!==hero)});
+ $$('.v-hnav .dots button').forEach((e,i)=>{e.classList.toggle('sel',i===hero);e.setAttribute('aria-pressed',i===hero)});
+ $$('.slide').forEach((e,i)=>{e.classList.toggle('show',i===hero);e.setAttribute('aria-hidden',i!==hero);e.toggleAttribute('inert',i!==hero)});
 }
 function navTo(href){
  closeModal();
@@ -307,7 +681,7 @@ document.addEventListener('click',ev=>{
  switch(action){
  case 'up':window.scrollTo(0,0);break;
  case 'slide':turnHero(id-hero);clearInterval(auto);break;
- case 'close':closeModal();break;
+ case 'close':if(!cerrarVista7())closeModal();break;
  case 'opinion':modal(`<h2>${reviewQuotes[id][1]}</h2><p>“${reviewQuotes[id][0]}”</p><small>Opinión en Facebook recogida en la portada de La Viniteca.</small>`);break;
  case 'menu':modal(`<div class="mob">${join(menus,([i,n,j])=>`<details><summary>${esc(n)}</summary>${link(C[i],'Ver toda la categoría')}${panels(i,j)}</details>`)}${link(C[2],'Todos los productos')}<a href="#/blog">Blog</a><a href="#/tiendas">Nuestra tienda</a><button data-do="account">Mi cuenta</button></div>`,'drawer');break;
  case 'account':modal(`<h2>Mi cuenta</h2><div class="mob"><a href="#/favoritos">Favoritos (${fav.length})</a><a href="#/comparar">Comparar (${compare.length})</a><a href="#/carrito">Carrito (${count()})</a><a href="${url(C[2])}">Todos los productos</a></div><p class="local"><a href="https://viniteca.com.pe/mi-cuenta" target="_blank" rel="noopener noreferrer">Acceder a mi cuenta en la tienda oficial ↗</a></p>`);break;
@@ -320,9 +694,6 @@ document.addEventListener('click',ev=>{
  case 'choose':$('#'+arg).innerHTML=choices(arg,+detail);break;
  case 'grid':screen=id;render(false);break;
  case 'quick':modal(product(p,true),'fast');break;
- case 'photo':node.closest('.gallery').querySelector('.mainImg').src=p.pics[+detail];break;
- case 'zoom':{
-  const src=node.querySelector('img').getAttribute('src');modal(img(src,p.name,'zoomed',true),'enlarge');break}
  case 'spec':$$('.spec').forEach((e,j)=>e.hidden=j!==id);$$('.specs .tabs button').forEach((e,j)=>e.classList.toggle('sel',j===id));break;
  case 'fav':toggleList(fav,id,'fav');break;
  case 'compare':toggleList(compare,id,'compare');break;
