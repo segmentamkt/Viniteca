@@ -1319,3 +1319,70 @@ body,button,input,select,textarea{font-family:var(--v-sans)}
 @media(prefers-reduced-motion:reduce){
  .v-hero.hero .overlay .v-links .cta,.v-hero.hero .overlay .v-links .v-under,.vn14-oferta-cta{transition:none}
 }
+
+/* Contornos luminosos: cada país mantiene su identidad. La fase cambia cada 5 s. */
+@property --vn-led-accent { syntax:"<color>"; inherits:false; initial-value:#dfb972; }
+@property --vn-led-site-a { syntax:"<color>"; inherits:true; initial-value:#29ee8a; }
+@property --vn-led-site-b { syntax:"<color>"; inherits:true; initial-value:#f9fff9; }
+@property --vn-led-site-c { syntax:"<color>"; inherits:true; initial-value:#ff4565; }
+:root{
+ --vn-led-site-a:#29ee8a;
+ --vn-led-site-b:#f9fff9;
+ --vn-led-site-c:#ff4565;
+ --vn-led-site-trace:linear-gradient(90deg,var(--vn-led-site-a) 0%,var(--vn-led-site-a) 29%,var(--vn-led-site-b) 48%,var(--vn-led-site-c) 71%,var(--vn-led-site-c) 100%);
+ animation:vnLedPaises 30s linear infinite;
+}
+/* Italia → Francia → Argentina → Perú → Portugal → EE. UU. */
+@keyframes vnLedPaises{
+ 0%,15%   {--vn-led-site-a:#29ee8a;--vn-led-site-b:#f9fff9;--vn-led-site-c:#ff4565}
+ 16.6667%,31.6667% {--vn-led-site-a:#408cff;--vn-led-site-b:#fcfcff;--vn-led-site-c:#ff4565}
+ 33.3333%,48.3333% {--vn-led-site-a:#45caff;--vn-led-site-b:#fff8e5;--vn-led-site-c:#45caff}
+ 50%,65% {--vn-led-site-a:#ff3c57;--vn-led-site-b:#fffafa;--vn-led-site-c:#ff3c57}
+ 66.6667%,81.6667% {--vn-led-site-a:#20e481;--vn-led-site-b:#ffe074;--vn-led-site-c:#ff3b57}
+ 83.3333%,98.3333% {--vn-led-site-a:#418cff;--vn-led-site-b:#fffaff;--vn-led-site-c:#ff4767}
+ 100% {--vn-led-site-a:#29ee8a;--vn-led-site-b:#f9fff9;--vn-led-site-c:#ff4565}
+}
+/* Líneas del contorno global y separadores que ya existían. */
+body::after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:70;
+ border:2px solid transparent;border-image:linear-gradient(125deg,var(--vn-led-site-a),var(--vn-led-site-b),var(--vn-led-site-c)) 1;
+ box-shadow:inset 0 0 9px color-mix(in srgb,var(--vn-led-site-a) 26%,transparent),inset 0 0 3px color-mix(in srgb,var(--vn-led-site-c) 34%,transparent);
+}
+header{border-bottom:2px solid transparent;border-image:var(--vn-led-site-trace) 1}
+.vn14-oferta{border-block:2px solid transparent;border-image:var(--vn-led-site-trace) 1}
+.v-trust.trust{border-bottom:2px solid transparent;border-image:var(--vn-led-site-trace) 1}
+.foot,.vn-ventas,.footrow{border-top:2px solid transparent;border-image:var(--vn-led-site-trace) 1}
+header,.vn14-oferta,.v-trust.trust,.foot,.vn-ventas,.footrow{
+ box-shadow:0 3px 10px -6px color-mix(in srgb,var(--vn-led-site-a) 75%,transparent),0 2px 8px -5px color-mix(in srgb,var(--vn-led-site-c) 65%,transparent);
+}
+/* El color activo de cada producto recorre únicamente su propia bandera. */
+.vn-pais-it{--vn-led-a:#20e58b;--vn-led-b:#f3fff9;--vn-led-c:#ff385c}
+.vn-pais-fr{--vn-led-a:#3c83ff;--vn-led-b:#f5f9ff;--vn-led-c:#ff385c}
+.vn-pais-ar{--vn-led-a:#42c4ff;--vn-led-b:#fffafe;--vn-led-c:#ffcd52}
+.vn-pais-pe{--vn-led-a:#ff3655;--vn-led-b:#fff9f9;--vn-led-c:#ff3655}
+.vn-pais-pt{--vn-led-a:#20da7d;--vn-led-b:#ffe063;--vn-led-c:#ff3855}
+.vn-pais-us{--vn-led-a:#3f80ff;--vn-led-b:#f8fbff;--vn-led-c:#ff3855}
+.vn-pais-it-fr{--vn-led-a:#20e58b;--vn-led-b:#408cff;--vn-led-c:#ff385c}
+.vn-pais-it-fr-ar{--vn-led-a:#20e58b;--vn-led-b:#4588ff;--vn-led-c:#42c4ff}
+@keyframes vnLedProducto{
+ 0%,30%{--vn-led-accent:var(--vn-led-a,#dfb972)}
+ 33.3333%,63.3333%{--vn-led-accent:var(--vn-led-b,#f3eee6)}
+ 66.6667%,96.6667%{--vn-led-accent:var(--vn-led-c,#dfb972)}
+ 100%{--vn-led-accent:var(--vn-led-a,#dfb972)}
+}
+:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame{
+ --vn-led-accent:var(--vn-led-a,#dfb972);
+ border:2px solid transparent;
+ background:linear-gradient(#fff,#fff) padding-box,linear-gradient(145deg,var(--vn-led-accent) 0%,transparent 47%,var(--vn-led-accent) 100%) border-box,var(--vn-trazo) border-box;
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--vn-led-accent) 75%,#b7b0aa),0 0 13px color-mix(in srgb,var(--vn-led-accent) 44%,transparent),0 4px 15px #3210180b;
+ animation:vnLedProducto 15s linear infinite;
+}
+:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame.vn-pais-us{
+ background:linear-gradient(#fff,#fff) padding-box,linear-gradient(145deg,var(--vn-led-accent) 0%,transparent 47%,var(--vn-led-accent) 100%) border-box,linear-gradient(125deg,#344578 0 30%,transparent 30%) border-box,repeating-linear-gradient(180deg,#b22234 0 7.6923%,#f0eee8 7.6923% 15.3846%) border-box;
+}
+:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame:hover,
+:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame:focus-within{
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--vn-led-accent) 78%,#a8a09d),0 0 17px color-mix(in srgb,var(--vn-led-accent) 61%,transparent),0 4px 15px #32101812;
+}
+@media(max-width:700px){body::after{border-width:1px;box-shadow:inset 0 0 5px color-mix(in srgb,var(--vn-led-site-a) 23%,transparent)}}
+@media(prefers-reduced-motion: reduce){:root,:is(.card,.v12-producto,.mainPic,.sheet-media).vn-frame{animation:none}}
