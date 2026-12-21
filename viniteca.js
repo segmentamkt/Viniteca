@@ -619,19 +619,34 @@ function sugerenciasVenta(p,enCarrito=false){
 }
 function sugerenciasCarrito(){const p=ids(Object.keys(basket)).find(q=>q&&ofertasVenta(q,Object.keys(basket)).complementos.length);return p?sugerenciasVenta(p,true):''}
 
-function home(){
- return `${portada7()}${confianza7()}${escaparate7()}
- <div class="wrap home"><section>${section('Compra por categoría','')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
- <div class="two">${banner(docs[6],'67405f959709d0f6','Catas & Eventos')}${banner(docs[7],'a59cf7e8efe6ba00','Canal HORECA')}</div>
- <section>${section('La selección de La Viniteca','')}<div id="pick">${choices('pick')}</div></section>
- </div>${reels7()}<div class="wrap home"><section>${section('Ofertas de la tienda','')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
- <div class="mosaic">${banner(C[226],'07d0fd4c68234780','Ofertas')}${banner(C[162],'7b748d265d247240','Espumantes')}${banner(C[218],'64e19f74152325f1','Vinos Premium')}${banner(C[203],'114c4bc7d8dfdfb7','Gourmet')}</div>
- <section>${section('Vinos por categoría','')}<div id="kind">${choices('kind')}</div></section>
- <section>${section('Los más vendidos','')}${track(ids(best),'five')}</section>
- <section>${blog()}<a class="allBlog" href="#/blog">Leer el blog ›</a></section></div>
- <section class="discounts"><div class="narrow"><small>LA VINITECA</small><a href="${url(C[226])}" class="allDeals">Ver todas las ofertas →</a>${section('Selección en oferta','')}${block(sales.slice(0,4),'four','special')}</div></section>
- <section class="faq narrow">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>`;
+// Portada orientada al recorrido comercial de La Viniteca.
+function destacar12(p){
+ if(!p)return '';
+ const ori=VNO.origen(p.features.País,p.thumb);
+ return `<article class="v12-producto"><a class="v12-producto-foto ${ori.clase}" href="${url(p)}">${ori.sello}${img(p.thumb,p.name)}</a><div class="v12-producto-cuerpo"><a href="${url(p)}" class="v12-nombre">${esc(p.name)}</a><p class="v12-producto-dato">${esc([p.features.Cepa,p.features.País,p.features.Tamaño].filter(Boolean).join(' · '))}</p>${prices(p)}<div class="v12-producto-accion">${ok(p)?`<button type="button" data-do="add:${p.id}">Añadir al carrito</button>`:`<span>No disponible</span>`}<a href="${url(p)}" aria-label="Ver detalles de ${esc(p.name)}">Ver detalles</a></div></div></article>`;
 }
+function experiencias12(){
+ const conFoto=mapa7.filas.filter(f=>f.texto&&f.medios.some(m=>m.foto));
+ const fichas=conFoto.map(f=>{const fotos=f.medios.filter(m=>m.foto).slice(0,2);return `<article class="v12-testimonio"><a class="v12-testimonio-fotos" href="#/opiniones?contenido=fotos" aria-label="Ver fotografías de las reseñas de Google">${join(fotos,m=>img(m.foto,m.alt||'Fotografía de la visita'))}</a><div class="v12-testimonio-cuerpo">${stars7(f.estrellas)}<blockquote>“${esc(f.texto.length>155?f.texto.slice(0,152).replace(/\s+\S*$/,'')+'…':f.texto)}”</blockquote>${firma7(f)}<a href="#/opiniones?contenido=fotos" class="v12-link">Ver reseñas con fotos →</a></div></article>`});
+ return `<section class="v12-experiencias"><div class="v12-contenedor"><div class="v12-titulo"><span>LA VINITECA EN GOOGLE</span><h2>Momentos compartidos</h2><p>Fotografías y opiniones de quienes nos visitan</p></div><div class="v12-prueba"><a href="#/opiniones">${stars7(mapa7.media)} <strong>${nota7} de 5</strong> · ${mapa7.total} valoraciones en Google</a><a href="#/opiniones?contenido=fotos">Ver todas las fotos →</a></div><div class="trackWrap v12-track">${shift()}<div class="track v12-testimonios">${fichas.join('')}</div></div><div class="v12-centro"><a class="v12-outline" href="#/opiniones">Ver todas las opiniones</a></div></div></section>`;
+}
+function categorias12(){
+ const items=[[11,'Tintos','Para descubrir nuestra selección de tintos',68],[12,'Blancos','Frescura para la mesa y el aperitivo',85],[162,'Espumantes','Burbujas para brindar',125]];
+ return `<section class="v12-categorias v12-contenedor"><div class="v12-titulo"><span>ENCUENTRA TU PRÓXIMA BOTELLA</span><h2>Explora por estilo</h2></div><div class="v12-categoria-grid">${join(items,([id,n,desc,pid])=>C[id]&&P[pid]?`<a href="${url(C[id])}" class="v12-categoria"><div><h3>${n}</h3><p>${desc}</p><span>Ver ${n.toLowerCase()} ↗</span></div>${img(P[pid].thumb,n)}</a>`:'')}</div></section>`;
+}
+function portadaVenta12(){
+ const destacados=[68,270,163,260].map(id=>P[id]).filter(p=>p&&ok(p));
+ const editorial=mapa7.filas.find(f=>f.texto&&f.medios.some(m=>m.foto));
+ return `<div class="v12-aviso"><a href="${url(docs[1])}">Envíos a todo el Perú &nbsp; · &nbsp; Lima de 24 a 48 h</a></div>${portada7()}${confianza7()}
+ <section class="v12-destacados v12-contenedor"><div class="v12-titulo"><span>UNA SELECCIÓN PARA TI</span><h2>Descubre La Viniteca</h2><p>Vinos, destilados y sabores para compartir</p></div><div class="v12-grid">${join(destacados,destacar12)}</div><div class="v12-centro"><a class="v12-outline" href="${url(C[2])}">Ver todo el catálogo →</a></div></section>
+ ${experiencias12()}${categorias12()}${reels7()}
+ <section class="v12-relato v12-contenedor"><div class="v12-relato-texto"><span>LA VINITECA · MIRAFLORES</span><h2>Una buena botella empieza con una buena recomendación</h2><p>Explora nuestra selección de vinos, espumantes y destilados. Si necesitas ayuda para elegir, nuestro equipo te acompaña.</p><a href="/asesoria.html" class="v12-cta">Recibir asesoría →</a></div><div class="v12-relato-imagen">${editorial?img(editorial.medios.find(m=>m.foto).foto,'Fotografía compartida por un visitante de La Viniteca'):''}<small>Fotografía compartida en Google</small></div></section>
+ <section class="v12-blog v12-contenedor"><div class="v12-titulo"><span>PARA SEGUIR DESCUBRIENDO</span><h2>Desde nuestra cava</h2></div>${blog()}<div class="v12-centro"><a class="v12-outline" href="#/blog">Leer el blog →</a></div></section>
+ <section class="faq narrow v12-faq">${section('Preguntas frecuentes')}${join(faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)}</section>
+ <section class="v12-contacto v12-contenedor"><div><span>ESTAMOS PARA AYUDARTE</span><h2>Encuentra la botella ideal</h2><p>Escríbenos y te ayudamos a elegir.</p></div><a href="https://wa.me/${esc(D.whatsapp)}" target="_blank" rel="noopener noreferrer" class="v12-cta">Hablar con La Viniteca ↗</a></section>`;
+}
+
+function home(){return portadaVenta12()}
 
 const crumbs=(n,par=[])=>`<div class="crumbs"><a href="#/">${ic('home')} Inicio</a>${join(par,n=>n?link(n):'')}<span>${esc(n)}</span></div>`;
 function chain(i) {
