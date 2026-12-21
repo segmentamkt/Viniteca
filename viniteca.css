@@ -1183,3 +1183,34 @@ body,button,input,select,textarea{font-family:var(--v-sans)}
 .v12-producto-foto .vn-origin{position:absolute;bottom:9px;left:10px;z-index:2;padding:5px 7px;border-radius:5px;background:#ffffffed;color:#52383c;font:700 10px/1.2 var(--v-sans)}
 @font-face{font-family:VinitecaHanken;src:url('/assets/fuentes/hanken-grotesk.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap}
 :root{--v-sans:VinitecaHanken,'Avenir Next',Arial,sans-serif;--v-display:VinitecaHanken,'Avenir Next',Arial,sans-serif}
+
+/* Composición editorial de producto. El envase es siempre la fotografía real del SKU. */
+.v13-scene{display:block;position:relative;overflow:hidden;width:100%;isolation:isolate;color:#301f22;font-family:var(--v-sans);text-align:left;background:#f8f5f0;container-type:inline-size}
+.v13-large{height:clamp(343px,34vw,574px)}
+.v13-scene .v13-photo{display:block;position:absolute;overflow:hidden}
+.v-gallery .v13-scene .v13-photo img{display:block;width:100%;height:100%;max-width:none;max-height:none;padding:0;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
+.v13-copy{display:flex;flex-direction:column;justify-content:center;gap:2.5cqw;position:absolute;z-index:1;overflow:hidden;min-width:0}
+.v13-copy strong{font-size:clamp(15px,5.7cqw,37px);font-weight:800;line-height:1.07;letter-spacing:-.035em;overflow-wrap:anywhere}
+.v13-copy .v13-sub{font-size:clamp(11px,3.6cqw,23px);font-weight:600;line-height:1.25}
+.v13-copy .v13-description,.v13-lines{font-size:clamp(11px,3.25cqw,20px);line-height:1.35}
+.v13-lines{display:grid;gap:1.7cqw}.v13-lines>span{display:block;border-top:1px solid #5b393729;padding-top:1.4cqw}
+.v13-facts{display:flex;flex-wrap:wrap;gap:2.5cqw}.v13-facts>span{display:flex;flex-direction:column;font-size:clamp(10px,3cqw,19px);line-height:1.15}.v13-facts small{font-size:.72em;color:#694d4b}.v13-facts b{font-size:1em}
+.v13-detalle{background:#f4f0ea}.v13-detalle .v13-photo{inset:0 0 12%;}.v13-detalle .v13-photo img{transform:scale(1.9);transform-origin:50% 60%}.v13-detail-label{position:absolute;bottom:0;left:0;right:0;padding:3% 5%;font-size:clamp(10px,3.1cqw,18px);font-weight:700;background:#f8f5f0f5;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v13-editorial{background:linear-gradient(155deg,#f4ede6 0 60%,#e7dbce 60%)}.v13-editorial .v13-photo{inset:2% 7% 27%}.v13-editorial .v13-copy{left:8%;right:8%;bottom:8%;top:74%;gap:1.5cqw;align-items:center;text-align:center;justify-content:flex-start}.v13-editorial .v13-copy strong{font-size:clamp(13px,4.4cqw,31px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.v13-editorial .v13-sub{font-size:clamp(10px,2.7cqw,16px)}
+.v13-origen{background:linear-gradient(90deg,#f1e7df 0 45%,#faf7f2 45%)}.v13-origen .v13-photo{inset:7% 52% 7% 2%}.v13-origen .v13-copy{left:50%;right:6%;top:10%;bottom:10%}.v13-origen .v13-lines{font-size:clamp(10px,2.8cqw,16px)}
+.v13-perfil{background:linear-gradient(90deg,#fbf8f5 0 62%,#e7dddd 62%)}.v13-perfil .v13-photo{inset:9% 1% 9% 61%}.v13-perfil .v13-copy{left:7%;right:40%;top:9%;bottom:9%;gap:3cqw}.v13-perfil .v13-copy strong{font-size:clamp(14px,5cqw,31px)}
+.v13-uso{background:linear-gradient(0deg,#efe8dc 0 53%,#faf7f0 53%)}.v13-uso .v13-photo{inset:1% 10% 53%}.v13-uso .v13-copy{left:8%;right:8%;top:50%;bottom:7%;gap:1.5cqw;justify-content:flex-start;}.v13-uso .v13-copy strong{font-size:clamp(13px,4.6cqw,29px)}.v13-uso .v13-lines {font-size:clamp(10px,2.7cqw,16px);gap:.8cqw}.v13-uso .v13-lines>span{padding-top:.6cqw}.v13-uso .v13-sub{font-size:clamp(10px,2.6cqw,16px)}
+.v13-thumb{height:100%;aspect-ratio:1}.v13-thumb .v13-copy{gap:2px}.v13-thumb .v13-copy strong{font-size:7cqw;line-height:1.12}.v13-thumb .v13-sub,.v13-thumb .v13-description,.v13-thumb .v13-lines,.v13-thumb .v13-facts{font-size:4cqw;line-height:1.05;gap:1px}.v13-thumb .v13-facts>span{font-size:4cqw}.v13-thumb .v13-detail-label{font-size:5cqw}.v13-thumb .v13-photo img{min-height:0!important}
+.v-gallery .mainPic.v-plus .v13-scene .v13-photo img{transform:scale(1.8);transform-origin:50% 60%}.v-gallery .mainPic.v-plus .v13-detalle .v13-photo img{transform:scale(2.7)}
+.v-viewer .v-wide .v13-large{height:min(65dvh,730px)}
+@media(min-width:1000px){.detail:not(.quick)>.v-gallery .v13-large{height:min(39vw,calc(100vh - 302px));min-height:340px;max-height:660px}}
+@media(max-width:900px){.v13-large{height:min(51vw,415px)}}
+@media(max-width:600px){.v13-large{height:clamp(270px,88vw,395px)}.v-viewer .v-wide .v13-large{height:min(58dvh,430px)}.v13-copy .v13-description{font-size:clamp(11px,3.5cqw,17px)}.v13-uso .v13-copy{top:51%;bottom:6%}.v13-perfil .v13-copy{left:6%;right:40%}.v13-thumb .v13-copy strong{font-size:7cqw}.v-gallery .thumbs button{min-width:0}}
+@media(prefers-reduced-motion:reduce){.v13-photo img{transition:none!important}}
+/* Los controles no deben cubrir el texto ni la etiqueta de la botella. */
+.v-frame:has(.v13-scene) .v-arrows{top:11px;transform:none;inset-inline:11px}
+.v-frame:has(.v13-scene) .v-arrows button{width:32px;height:32px}
+.v13-thumb .v13-copy :is(.v13-description,.v13-lines,.v13-facts,.v13-sub){display:none}
+.v13-thumb .v13-copy strong{font-size:7cqw!important;line-height:1.05!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.v13-thumb .v13-detail-label{font-size:5cqw!important}
+@media(max-width:600px){.v-frame:has(.v13-scene) .v-arrows{top:7px;inset-inline:7px}.v-frame:has(.v13-scene) .v-arrows button{width:28px;height:28px}.v13-uso .v13-copy{top:49%;bottom:12%}}
