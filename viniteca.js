@@ -1,18 +1,9 @@
+VN.live().then(()=>{
 'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 const D=JSON.parse($('#datos').textContent),C=D.categories, P=Object.fromEntries(D.products.map(x=>[x.id,x])), docs=D.pages,posts=D.posts;
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const VN=(()=>{
-const pen=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-function soles(c){return 'S/\u00a0'+pen.format(c/100)}
-function prices(previous,actual){
- const pair=Number.isSafeInteger(previous)&&Number.isSafeInteger(actual)&&previous>actual&&actual>0;
- const old=pair?'<span class="vn-before"><del aria-label="Antes '+soles(previous)+'">'+soles(previous)+'</del><mark>Ahorras '+soles(previous-actual)+'</mark></span>':'';
- return '<span class="vn-prices">'+old+'<b class="price" aria-label="Precio de venta '+soles(actual)+'">'+soles(actual)+'</b></span>';
-}
-return {prices,soles};
-})();
 const money=VN.soles;
 const ids=list=>list.map(x=>P[x]).filter(Boolean);
 const prices=p=>VN.prices(p.base,p.price);
@@ -55,9 +46,9 @@ function save(){
  try{localStorage.setItem(storeKey,JSON.stringify({basket,fav,compare}))}catch{}
  $('#count').textContent=count();
 }
-const panels=(id,children)=>id===226?'<a href="#/anuncio-hormigueros">Pack Hormigueros · No disponible</a>'+link(P[246])+'<a href="#/anuncio-brillante">Pack Brillante · No disponible</a>'+'<a href="#/ofertas">Todos los descuentos</a>':join(children.filter(i=>C[i]),i=>`<div>${link(C[i])}${id===10?join(C[i].children,k=>link(C[k])):''}</div>`);
+const panels=(id,children)=>id===226?'<a href="#/anuncio-hormigueros">Pack Hormigueros · No disponible</a>'+(P[246]?link(P[246]):'')+'<a href="#/anuncio-brillante">Pack Brillante · No disponible</a>'+'<a href="#/ofertas">Todos los descuentos</a>':join(children.filter(i=>C[i]),i=>`<div>${link(C[i])}${id===10?join(C[i].children,k=>link(C[k])):''}</div>`);
 function header(){
- return `<div class="nav wrap">${btn('menu','Abrir menú','menu','burger')}<a href="#/" class="logo">${img(art('ad2146e95f98e088.jpg'),'La Viniteca','',true)}</a>
+ return `<div class="nav wrap">${btn('menu','Abrir menú','menu','burger')}<a href="#/" class="logo" aria-label="La Viniteca · Inicio">${marca10()}</a>
  <nav aria-label="Menú principal">${join(menus,([i,n,j])=>`<div class="navitem"><a href="${url(C[i])}">${esc(n)}${i===234?'':ic('drop')}</a>${i===234?'':`<div class="subnav ${i===10?'mega':''}">${panels(i,j)}</div>`}</div>`)}</nav>
  <div class="tools">${btn('search','Buscar','search')}${btn('account','Mi cuenta','account')}<a href="#/carrito" aria-label="Carrito de compras">${ic('cart')}<span id="count">${count()}</span></a></div></div><button class="phoneSearch" data-do="search">Busca un vino, una bodega o un producto ${ic("search")}</button>`;
 }
@@ -73,7 +64,7 @@ const footer=()=>`<div class="promises"><div class="wrap"><div><b>PAGO SEGURO</b
 const section=(h,s='',cls='')=>`<div class="secTitle ${cls}"><h2>${h}</h2>${s?'<p>'+s+'</p>':''}</div>`;
 const occasions=[[230,'gift','Para regalar','Ideas listas para dar'],[162,'glass','Para celebrar','Espumantes y champagne'],[11,'grill','Para la parrilla','Tintos con cuerpo'],[203,'home','Para compartir','Gourmet para disfrutar en casa'],[226,'tag','Ofertas','Precios especiales vigentes']];
 const homeCats=[[11,'Tintos','d7c207f235c91ec7'],[12,'Blancos','3be841330c2767c1'],[13,'Rosados','fdf5d9ca6f6ac21d'],[162,'Espumantes','05effae1fe158cba'],[203,'Gourmet','8bf154f36913e9b1'],[182,'Destilados','0f04919d94b4a772']];
-const featured=[270,68,163,260,268,263,43,230,231,232,234,235],hot=[373,255,372,246,441,371,370,291],best=[508,232,483,222,122,44,189,260,576,414];
+const featured=[...new Set([...D.products.filter(p=>p.featured).map(p=>p.id),...[270,68,163,260,268,263,43,230,231,232,234,235].filter(id=>P[id]?.featured!==false)])],hot=[373,255,372,246,441,371,370,291],best=[508,232,483,222,122,44,189,260,576,414];
 const sales=D.products.filter(p=>p.price<p.base).sort((p,q)=>Number(ok(q))-Number(ok(p))||p.price/p.base-q.price/q.base);
 const newItems=[...D.products].sort((a,b)=>b.added.localeCompare(a.added)||b.id-a.id);
 const tabRows={pick:[['VINOS DESTACADOS',ids(featured)],['NUEVOS PRODUCTOS',newItems],['OFERTAS',sales]],kind:[12,11,13,162,14,182,203].map(i=>[({14:'Generosos',162:'Espumantes',182:'Destilados'})[i]||C[i].name,ids(C[i].items)])};
@@ -107,7 +98,7 @@ const VNO=(function crearDistintivo(){
     const nombres=codigos.map(c=>paises[c]);
     const nombre=nombres.join(' · ');
     const referencia=/^\/?(?:mini|fotos)\/(\d+)(?:-home_default)?\.(?:png|jpg|webp)$/i.exec(foto||'');
-    const impresa=codigos.length===1 && !!referencia && impresas[codigos[0]].has(Number(referencia[1]));
+    const impresa=codigos.length===1 && !!referencia && Number(referencia[1])!==129 && impresas[codigos[0]].has(Number(referencia[1]));
     const banderas=impresa?'':codigos.map(c=>'<i class="vn-flag vn-flag-'+c+'" aria-hidden="true"></i>').join('');
     const texto=codigos.length>1?codigos.length+' países':codigos[0]==='us'?'EE. UU.':nombre;
     const clase=' vn-frame vn-pais-'+codigos.join('-')+(codigos.length>1?' vn-varios':impresa?' vn-impresa':'');
@@ -142,7 +133,8 @@ const htmlExt='target="_blank" rel="noopener noreferrer"';
 const play7='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4.1Q6 2.2 7.7 3.2l13 7.9q1.55.9 0 1.8l-13 7.9Q6 21.8 6 19.9Z"/></svg>';
 const icon7=(path)=>`<svg width="25" height="25" class="v-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const num7=n=>String(n).padStart(2,'0');
-const heroFoto7=v=>v.pic==='imagenes/0fe0f018c5d1e654.PNG'?'assets/notas-il-pumo.png':v.pic;
+const textoInicial11='Selecciones para celebrar, regalar y disfrutar. Entrega en Lima en 24 a 48 h y despacho a todo el Perú.';
+const heroFoto7=v=>v.pic==='imagenes/0fe0f018c5d1e654.PNG'?'assets/portada-v11.jpg':v.pic;
 const heroNombre7=v=>{
   const s=esc(v.name),cortes=['para cada ocasión','para tu parrilla','para compartir y regalar'];
   const linea=cortes.find(x=>s.endsWith(x));
@@ -155,9 +147,9 @@ function portada7(){
   ${join(D.slides,(v,j)=>`<div class="slide ${j===hero?'show':''}" aria-hidden="${j!==hero}" ${j===hero?'':'inert'}>
    ${img(heroFoto7(v),'','v-cava',j===hero)}
    <div class="overlay"><div class="v-kicker">${pie[j]||'La Viniteca'}</div>
-   <h2>${heroNombre7(v)}</h2><p>${esc(v.desc)}</p>
-   <div class="v-links"><a href="${destino7(v)}" class="cta">${esc(v.button)} ${ic('arrow')}</a>
-   ${!j&&P[68]&&heroFoto7(v)==='assets/notas-il-pumo.png'?`<a class="v-under" href="${url(P[68])}">Descubrir Il Pumo</a>`:''}</div>
+   <h2>${heroNombre7(v)}</h2>${v.desc&&v.desc!==textoInicial11?`<p>${esc(v.desc)}</p>`:''}
+   <div class="v-links"><a href="${destino7(v)}" class="cta">${esc(v.button)}</a>
+   ${!j&&P[68]&&heroFoto7(v)==='assets/portada-v11.jpg'?`<a class="v-under" href="${url(P[68])}">Descubrir Il Pumo</a>`:''}</div>
    </div></div>`)}
    <div class="v-hnav">${btn('left:hero','Portada anterior','prev')}<div class="dots">${join(D.slides,(v,j)=>`<button data-do="slide:${j}" aria-label="Ver ${esc(v.name)}" aria-pressed="${j===hero}" class="${j===hero?'sel':''}"></button>`)}</div>${btn('right:hero','Portada siguiente','next')}</div></section>`;
 }
@@ -168,28 +160,58 @@ function confianza7(){
  <a href="${url(docs[1])}">${icon7('M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5')}Envíos a todo el Perú</a>
  <a href="#/opiniones">${icon7('m12 2 3.1 6.4 7 .9-5.1 5 1.3 7L12 18l-6.3 3.3 1.3-7-5.1-5 7-.9Z')}<strong>${nota7}</strong> · ${mapa7.total} reseñas en Google</a></div>`;
 }
+const clips11=['Merlot en la copa','Selección de botellas en la tienda','Una copa de blanco'];
 function reels7(){
- return `<section class="v-reels wrap" aria-label="Videos de La Viniteca"><div class="v-reelhead"><div><div class="v-kicker">En Instagram</div><h2>Dentro de La Viniteca</h2></div><div><a href="#/videos" class="v-under">Ver todos los videos</a><a class="v-under" href="https://www.instagram.com/laviniteca.pe/reels/" ${htmlExt}>@laviniteca.pe ↗</a></div></div>
- <div class="v-tapes">${join(v7.reels,([slug,title,tag])=>`<a class="v-tape" href="https://www.instagram.com/laviniteca.pe/reel/${slug}/" ${htmlExt} aria-label="Ver en Instagram · ${esc(title)}">${img('assets/reels/'+slug+'.jpg','')}<i>${play7}</i><div><small>${esc(tag)}</small><b>${esc(title)}</b><span>Ver reel en Instagram ↗</span></div></a>`)}</div></section>`;
+ const pagina=route()[0]==='/videos';
+ const clips=join(clips11,(titulo,i)=>`<figure class="clip11">
+ <video muted playsinline loop preload="none" aria-label="${titulo}" poster="${raiz10}video/viniteca-${num7(i+1)}.jpg" src="${raiz10}video/viniteca-${num7(i+1)}.mp4"></video>
+ <button class="pausa11" type="button" aria-label="Reproducir · ${titulo}">${play7}</button>
+ <a href="https://www.instagram.com/laviniteca.pe/" ${htmlExt} hidden>Ver en Instagram</a>
+ <button class="ampliar11" type="button" data-clip="${i}" aria-label="Ampliar video · ${titulo}">${icon7('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')}</button>
+ </figure>`);
+ const reels=join(v7.reels,([slug,title,tag])=>`<a class="v-tape" href="https://www.instagram.com/laviniteca.pe/reel/${slug}/" ${htmlExt} aria-label="Ver en Instagram · ${esc(title)}">${img('assets/reels/'+slug+'.jpg',title)}<i>${play7}</i><span>Instagram</span></a>`);
+ return `<section class="v-reels wrap cine10" aria-label="Videos de La Viniteca">
+ <div class="v-reelhead"><h2>Dentro de La Viniteca</h2>
+ <div>${pagina?'':'<a href="#/videos" class="v-under">Ver todos los videos</a>'}<a class="v-under" href="https://www.instagram.com/laviniteca.pe/reels/" ${htmlExt}>@laviniteca.pe</a></div></div>
+ <div class="cinta11" tabindex="0" aria-label="Videos de la tienda y reels de Instagram">${clips}${reels}</div></section>`;
 }
-
+document.addEventListener('click',evt=>{
+ const boton=evt.target.closest('[data-clip]');
+ if(!boton)return;
+ const i=Number(boton.dataset.clip),titulo=clips11[i];
+ if(!titulo)return;
+ const original=boton.parentElement.querySelector('video');
+ const tiempo=original.currentTime||0;
+ const previos=$$('.clip11 video').filter(v=>!v.paused);
+ previos.forEach(v=>v.pause());
+ modal(`<video aria-label="${esc(titulo)}" playsinline controls muted autoplay loop poster="${raiz10}video/viniteca-${num7(i+1)}.jpg" src="${raiz10}video/viniteca-${num7(i+1)}.mp4"></video>`,'teatro11');
+ const v=dialog.querySelector('video');
+ v.muted=true;
+ v.addEventListener('loadedmetadata',()=>{if(tiempo&&tiempo<v.duration)v.currentTime=tiempo},{once:true});
+ dialog.addEventListener('close',()=>{
+  if(!boton.isConnected||dialog.open)return;
+  previos.forEach(c=>{if(c.isConnected&&c.dataset.pausa!=='si')c.play().catch(()=>{})});
+  boton.focus({preventScroll:true});
+ },{once:true});
+});
 const nota7=String(mapa7.media).replace('.',',');
 const comentarios7=mapa7.filas.map((f,i)=>({...f,i})),textos7=comentarios7.filter(f=>f.texto);
-const citas7=[4,2,6,19,1,8,14].map(i=>comentarios7[i]).filter(r=>r?.texto);
+const citas7=[4,2,1,3,9,97,6,45,51,0,19,8,14].map(i=>comentarios7[i]).filter(r=>r?.texto);
 const portadaCitas7=[...new Set([...citas7,...textos7])];
 const stars7=n=>`<span class="v-stars" role="img" aria-label="${n} de 5 estrellas" style="--grado:${(n/5*100).toFixed(1)}%"><span aria-hidden="true">★★★★★</span></span>`;
 const firma7=f=>`<span class="v-autor"><b aria-hidden="true">${esc(f.nombre[0]||'·')}<img loading="lazy" decoding="async" width="36" height="36" src="${esc(f.avatar)}" alt=""></b><span><strong>${esc(f.nombre)}</strong><small>${esc(f.fecha.replace('Fecha de edición: ','Editada · '))}</small></span></span>`;
 function opinion7(i){
  const f=portadaCitas7[i];
- const larga=f.texto.length>171;
- const breve=larga?f.texto.slice(0,161).replace(/\s+\S*$/,'').replace(/[,.…:;]+$/,'')+'…':f.texto;
+ const larga=f.texto.length>148;
+ const breve=larga?f.texto.slice(0,137).replace(/\s+\S*$/,'').replace(/[,.…:;]+$/,'')+'…':f.texto;
  const medios=f.medios.length?adjuntos9(f,true):'';
  return `<div class="v-cita-main${medios?' v-con-visita':''}"><div class="v-cita-voz">${stars7(f.estrellas)}<blockquote>“${esc(breve)}”${larga?` <button data-v="texto:${f.i}">Leer más</button>`:''}</blockquote></div>${medios}<div class="v-linea">${firma7(f)}</div></div>`;
 }
 function resumen7(){
- return `<div class="v-calificacion"><div class="v-kicker">Reseñas de Google</div>
+ return `<div class="v-calificacion"><div class="fuente11">Reseñas de Google</div>
  <div class="v-nota"><strong>${nota7}</strong><div>${stars7(mapa7.media)}<small>${mapa7.total} valoraciones</small></div></div>
- <a class="v-under" href="#/opiniones">Ver las ${mapa7.total} reseñas ${ic('arrow')}</a></div>`;
+ <a class="v-under" href="#/opiniones">Ver todas las reseñas</a>
+ <div class="adjuntos11"><a href="#/opiniones?contenido=fotos">${album9.length} fotos</a><a href="#/opiniones?contenido=videos">${videos9.length} videos</a></div></div>`;
 }
 function escaparate7(){
  return `<section class="quotes v-escaparate" aria-label="Lo que dicen de La Viniteca"><div class="narrow v-split">${resumen7()}
@@ -257,35 +279,26 @@ function fotos7(p){
    if(src&&!out.some(item=>item.src===src))out.push({src,title,modo,pos,dest,origen});
  };
  for(const [i,src] of p.pics.entries())add(src,i?'Vista '+(i+1):p.id===596?'Canasta completa':p.id===405?'Set completo':p.features.Cepa?'Botella':'Vista principal');
- if(p.id===68&&p.pics[0]==='fotos/72.jpg'&&p.features.Cepa==='Primitivo'&&p.features.País==='Italia'&&p.features.Bodega==='San Marzano'){
-   for(const escena of pumo8){
-     const src='assets/il-pumo/'+escena.archivo+'.jpg';
-     if(!out.some(f=>f.src===src))out.push({src,title:escena.categoria+' · '+escena.titulo,modo:'scene',pos:'50% 50%',escena});
-   }
- }else if(p.id===596&&p.pics[0]==='fotos/1036.jpg'){
-   for(const [id,src,title] of [[109,'113.jpg','Cuvelier Los Andes · Malbec Rosé'],[175,'179.jpg','Aceite de oliva al tartufo bianco'],[194,'198.jpg','Vinagre balsámico de Módena'],[558,'928.png','Passata di pomodoro'],[189,'193.jpg','Jugo de limón']]){
-     if(P[id]?.pics[0]==='fotos/'+src)add(P[id].pics[0],title,'studio','50% 50%',0,P[id].features.País);
-   }
- }
- // Se da prioridad a todas las fotos que se suban en el editor.
+ if(p.id===270&&p.pics[0]==='fotos/323.png')for(let i=1;i<=5;i++)add('assets/limoncello/escena-'+i+'.png','Imagen ilustrativa '+i,'scene');
+
  return out.slice(0,Math.max(6,p.pics.length));
 }
 function galeria7(p,ampliada=false,pos=0){
  const fotos=fotos7(p),total=fotos.length;
  if(!total)return '<div class="v-sin-foto">Fotografía pendiente</div>';
  const n=(pos+total)%total,act=fotos[n];
- const foto=(f,main=false)=>`<img src="${esc(!main&&f.escena?'assets/il-pumo/'+f.escena.archivo+'-mini.jpg':f.src)}" class="${main?'mainImg':'v-preview'} ${f.modo}" style="object-position:${ampliada&&main?'center':f.pos}" alt="${main?esc(f.escena?f.escena.alt+' · Escena ilustrativa':p.name+' · '+f.title):''}" loading="${main?'eager':'lazy'}" draggable="false">`;
- const marco=VNO.origen(act.origen||p.features.País,act.src);
+ const foto=(f,main=false)=>`<img src="${esc(!main&&f.escena?.archivo?'assets/il-pumo/'+f.escena.archivo+'-mini.jpg':f.src)}" class="${main?'mainImg':'v-preview'} ${f.modo}" style="object-position:${ampliada&&main?'center':f.pos}" alt="${main?esc(f.escena?f.escena.alt+(f.escena.original?'':' · Escena ilustrativa'):p.name+' · '+f.title):''}" loading="${main?'eager':'lazy'}" draggable="false">`;
+ const marco=act.escena?{sello:"",clase:""}:VNO.origen(act.origen||p.features.País,act.src);
  const primera=marco.sello,e=act.escena;
  const rotulo=e?`<span class="v-epigrafe" aria-hidden="true"><span>${esc(e.categoria)}</span><strong>${esc(e.titulo)}</strong></span>`:'';
  return `<div class="gallery v-gallery${ampliada?' v-wide':''}${fotos.some(f=>f.escena)?' v-modelo':''}" data-sku="${p.id}" data-pos="${n}" role="region" aria-label="Galería de ${esc(p.name)}" aria-roledescription="carrusel">
   <div class="v-frame">
-    <button type="button" data-v="${ampliada?'lupa':'ampliar'}" class="mainPic${marco.clase}" aria-label="${ampliada?'Acercar o alejar':'Ampliar imagen'}" ${e?'aria-description="'+esc(e.alt+' · Escena ilustrativa')+'"':''}>${primera}${foto(act,true)}${rotulo}${ic('zoom')}</button>
+    <button type="button" data-v="${ampliada?'lupa':'ampliar'}" class="mainPic${marco.clase}" aria-label="${ampliada?'Acercar o alejar':'Ampliar imagen'}" ${e?'aria-description="'+esc(e.alt+(e.original?'':' · Escena ilustrativa'))+'"':''}>${primera}${foto(act,true)}${rotulo}${ic('zoom')}</button>
     ${total>1?`<div class="v-arrows">${nav7('foto','Imagen')}</div>`:''}
   </div>
-  ${total>1?`<div class="v-pie" aria-live="polite" aria-atomic="true"><span>${num7(n+1)} <i>/ ${num7(total)}</i></span><span>${e?'<span class="v-lectura">'+esc(act.title)+'. </span>'+esc(e.pie):esc(act.title)}${act.dest?` · <a href="${url(P[act.dest])}">Ver pack</a>`:''}</span></div>
+  ${total>1?`<div class="v-pie" aria-live="polite" aria-atomic="true"><span>${num7(n+1)} <i>/ ${num7(total)}</i></span><span>${e?'<span class="v-lectura">'+esc(act.title)+'. </span>'+esc(e.pie)+(e.archivo?' · Escena ilustrativa':''):esc(act.title)}${act.dest?` · <a href="${url(P[act.dest])}">Ver pack</a>`:''}</span></div>
   <div class="thumbs" style="--v-count:${total}">${join(fotos,(f,i)=>`<button type="button" data-v="elegir:${i}" aria-label="Foto ${i+1} de ${total} · ${esc(f.title)}" aria-pressed="${n===i}">${foto(f)}</button>`)}</div>`:''}
- ${fotos.some(f=>f.escena)?'<small class="v-credito">Foto original de la botella y cinco escenas ilustrativas creadas con IA.</small>':''}</div>`;
+ </div>`;
 }
 function girar7(gallery,n){
  if(!gallery)return;
@@ -379,6 +392,7 @@ document.addEventListener('keydown',e=>{
  if(box){e.preventDefault();girar7(box,+box.dataset.pos+delta)}
 });
 
+
 // Una foto pertenece siempre a una única valoración, incluso si no se escribió un comentario.
 const album9=comentarios7.flatMap(autor=>autor.medios.filter(m=>m.foto).map(medio=>({autor,medio})));
 const videos9=comentarios7.flatMap(f=>f.medios.filter(m=>m.duracion));
@@ -470,16 +484,119 @@ document.addEventListener('click',e=>{
  if(menu&&!menu.contains(e.target))menu.open=false;
 });
 
+// La marca permanece nítida a cualquier densidad de pantalla.
+function marca10(){
+ return `<svg class="marca10" viewBox="0 0 310 105" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <path stroke-width="1.3" d="M29 16H133 M177 16H281 M29 94H108 M202 94H281"/>
+ <g stroke-width="1.6"><path d="M142 4Q155 0 168 4C168 21 163 28 155 31C147 28 142 21 142 4Z M155 11q0-6 5-6 M155 10q-5-5-8-3q3 4 8 3"/>
+ <g fill="currentColor" stroke="none">${join([[149,13],[155,13],[161,13],[152,18],[158,18],[155,23]],([x,y])=>`<circle cx="${x}" cy="${y}" r="2.35"/>`)}</g></g>
+ <path d="M4 43V75H21 M31 75L44 43L57 75 M36 64H52 M78 43L91 75L104 43 M119 43V75 M137 75V43L160 75V43 M178 43V75 M193 43H219 M206 43V75 M253 43H233V75H253 M233 58H249 M285 47C274 37 261 45 261 59C261 72 274 81 285 71" transform="scale(.956 1)"/>
+ <path d="M281 75L294 43L307 75M286 64H302"/>
+ <text x="155" y="99" font-family="Georgia,serif" font-style="italic" font-size="13.4" text-anchor="middle" fill="currentColor" stroke="none">Wine &amp; Spirits</text></svg>`;
+}
+const raiz10='assets/cava/';
+let observador10;
+function desmontar10(){
+ if(observador10)observador10.disconnect();
+ for(const v of $$('.cine10 video'))if(!v.paused)v.pause();
+}
+function montar10(){
+ const sinMovimiento=D.look?.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ main.classList.toggle('quieto10',sinMovimiento);
+ const peliculas=$$('.cine10 video');
+ if(!peliculas.length)return;
+ const canObserve=typeof IntersectionObserver!=='undefined';
+ if(canObserve)observador10=new IntersectionObserver(entries=>{
+  for(const {target:v,intersectionRatio:n} of entries){
+   if(n<.32){if(!v.paused)v.pause();continue}
+   if(!sinMovimiento&&v.dataset.pausa!=='si'&&!document.hidden&&!dialog.open)v.play().catch(()=>{});
+  }
+ },{threshold:[0,.32,.65]});
+ for(const v of peliculas){
+   const b=v.nextElementSibling;
+   const actualizar=()=>{
+    b.innerHTML=v.paused?play7:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h4v18H5zm10 0h4v18h-4z"/></svg>';
+    b.setAttribute('aria-label',(v.paused?'Reproducir':'Pausar')+' · '+v.getAttribute('aria-label'));
+   };
+   const alternar=()=>{
+    if(v.paused){v.dataset.pausa='no';v.play().catch(()=>{})}
+    else{v.dataset.pausa='si';v.pause()}
+   };
+   v.muted=true;
+   v.addEventListener('playing',actualizar);
+   v.addEventListener('pause',actualizar);
+   v.addEventListener('error',()=>{b.hidden=true;b.nextElementSibling.hidden=false});
+   b.addEventListener('click',alternar);
+   v.addEventListener('click',alternar);
+   if(canObserve)observador10.observe(v);
+ }
+}
+
+
+// En cada ficha manda el material del catálogo y del panel. Las escenas son apoyos de contexto.
+function completar10(p,album){
+ const f=p.features||{},tipo=[p.name,f.Tipo,f.Color].filter(Boolean).join(' '),g=p.groups||[];
+ const texto=[p.short,p.long].join(' ').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ');
+ const acceso=g.includes(234)||/enfriador|copas de|sacacorchos|decantador|cortacápsula/i.test(tipo);
+ const cesta=/canasta|box |baúl/i.test(tipo);
+ const cocina=g.includes(203)||/aceite de oliva|vinagre|pasta di|jugo de lim[oó]n|passata/i.test(tipo);
+ const licor=g.includes(182)||/\b(pisco|ron|gin|coñac|brandy|cognac|grappa|whisky|amaro|whiskey|vodka|tequila|bourbon)\b/i.test(tipo);
+ const blanco=g.includes(12)||/blanc[oha]?|bianco|riesling|chardonnay|torront[eé]s|pinot grigio/i.test(tipo);
+ const rosado=g.includes(13)||/rosado|ros[ée]|rosato/i.test(tipo);
+ const burbuja=g.includes(162)||/champagne|prosecco|espuma|spumante|lambrusco|cava\b|brut/i.test(tipo);
+ const pisco=/pisco/i.test(tipo),claro=pisco||/gin |grappa bianca|quebranta|sambuca|vodka/i.test(tipo);
+ const dulce=g.includes(212)||/galletas|panettone|bizcotela|pandoro|chocolate|cantuccini|tiramis[uú]|cacao/i.test(tipo);
+ const despensa=dulce?(/chocolate|cacao/i.test(tipo)?'postre':'biscotti'):/aceite de oliva/i.test(tipo)?'aceite':g.includes(207)?'funghi':g.includes(209)?'nidos':/pesto (alla genovese|al basilico)|pesto verde/i.test(tipo)?'pesto':g.includes(214)?'pasta':g.includes(204)?'aceite':'pan';
+ const base=acceso?'corcho':cesta?'regalo':cocina?despensa:licor?(claro?'cristal':'destilados'):burbuja?'espumantes':rosado?'rosados':blanco?'blancos':f.Color==='Tinto'||g.includes(11)?'tintos':'cava';
+ const escenas={
+  cristal:['En copa','Destilado transparente en copa de cata'],sour:['Pisco sour','Cóctel con espuma en copa baja'],biscotti:['Café y galletas','Galletas italianas junto a una taza de café'],funghi:['Hongos salteados','Hongos con hierbas en una sartén'],nidos:['Pasta al huevo','Nidos de pasta sobre una mesa enharinada'],pesto:['Albahaca y piñones','Pesto de albahaca en mortero de mármol'],
+  tintos:['Uvas tintas','Racimo de uva tinta'],blancos:['Vino blanco','Vino blanco en copa'],rosados:['Vino rosado','Una copa de rosado'],espumantes:['Espumantes','Burbujas en la copa'],destilados:['Destilados','Vaso de destilado en cristal tallado'],
+  premium:['La botella','Detalle de una botella'],cava:['En la cava','Botellas en una cava'],corcho:['El descorche','Sacacorchos y corcho sobre lino'],copas:['La mesa','Cristalería a la luz de las velas'],regalo:['Para obsequiar','Caja de regalo con lazo de tela'],aceite:['Aceite de oliva','Aceite de oliva servido en un plato'],pan:['Aperitivo','Pan de masa madre y aceitunas'],
+  ceviche:['Ceviche','Ceviche con cebolla y hierbas'],carne:['A la parrilla','Corte de carne a la parrilla'],pasta:['Pasta fresca','Pasta con tomate y albahaca'],queso:['Quesos','Quesos sobre tabla de madera'],pollo:['Pollo al horno','Pollo asado con hierbas'],postre:['Chocolate','Torta de chocolate y fruta']
+ };
+ function agregar(src,categoria,titulo,pie,alt){
+  if(album.length>=6||album.some(otra=>otra.src===src))return;
+  album.push({src,title:categoria+' · '+titulo,modo:'scene',pos:'50% 50%',escena:{categoria,titulo,pie,alt,original:src.startsWith('editorial/')}});
+ }
+ function escena(clave,categoria,titulo,detalle){
+  const [nombre,alt]=escenas[clave];const tituloCorto=titulo&&titulo.length<=37?titulo:nombre;
+  agregar(raiz10+clave+'.jpg',categoria,tituloCorto,(detalle?detalle+' · ':'')+'Escena ilustrativa',alt);
+ }
+ const datos=[f.Tipo,f.Color,f.Dosaje,f.Tamaño].filter(Boolean).join(' · ');
+ const candidata=cocina||acceso?f.Marca:licor?f.Tipo:f.Cepa;
+ const perfil=candidata?.length<=37?candidata:null;
+ escena(base,perfil&&perfil.length<=37?(cocina||acceso?'Marca':licor?'Estilo':'Cepa'):'Selección',perfil||null,datos);
+ const origen=[f.Región,f.País].filter(Boolean).join(', ');
+ const editorial=[...String(p.long||'').matchAll(/src=["'](editorial\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp))["']/ig)].map(m=>m[1]).find(src=>!src.includes('70e938f006d036bf95'));
+ if(editorial)agregar(editorial,origen?'Origen':'De cerca',origen||f.Bodega||f.Marca||'La selección',[f.Bodega,'Imagen de la ficha original'].filter(Boolean).join(' · '),'Fotografía de la ficha de '+p.name);
+ else if(!cocina&&!acceso&&!cesta&&!licor&&origen)escena('cava','Origen',origen,f.Bodega);
+ const platos=[['ceviche',/ceviche|cebiche|tiradito/i],['carne',/carnes? rojas?|carnes? a la parrilla|lomo saltado|carne de res|\bbistec|entrecot|bife de/i],['pasta',/pasta|lasaña|spaghetti|tagliatelle/i],['queso',/queso|parmesano/i],['pollo',/pollo|aves? asad/i],['postre',/chocolate|cacao/i]];
+ const pares=platos.filter(([,r])=>r.test(texto)).map(([k])=>k);
+ const mesa=dulce?['biscotti','postre','copas','regalo','cava']:
+  g.includes(207)?['funghi','nidos','pasta','aceite','copas']:
+  g.includes(209)||g.includes(214)?['nidos','pasta','aceite','queso','pesto']:
+  g.includes(215)?['pan','queso','copas','tintos','cava']:
+  /lim[oó]n/i.test(tipo)?['ceviche','sour','copas','blancos']:['pan','aceite','pasta','queso','copas','regalo'];
+ const ideas=acceso?['copas','corcho','cava','regalo','premium']:cesta?['pan','queso','copas','cava']:cocina?mesa:pisco?['sour','ceviche','copas','regalo']:licor?['postre','copas','regalo']:burbuja?['queso','copas','corcho']:rosado?['pan','copas','corcho']:blanco?['ceviche','copas','corcho']:g.includes(14)?['biscotti','copas','corcho']:['carne','copas','corcho'];
+ if(!acceso&&!cesta&&!dulce&&!pisco&&pares.length)escena(pares[0],'Para la mesa');
+ if(pisco&&origen&&!editorial)escena('copas','Origen',origen,f.Marca);
+ if(!acceso&&!cesta&&!cocina&&!licor&&f.Bodega&&f.Bodega.length<=37)escena('corcho','Bodega',f.Bodega,origen);
+ for(const k of [...ideas,'copas','regalo','pan','cava','queso','premium']){
+   if(album.length===6)break;
+   escena(k,k==='regalo'?'Inspiración':k==='copas'||k==='corcho'?'Servicio':'Para la mesa');
+ }
+}
+
+
+
 function home(){
  return `${portada7()}${confianza7()}${escaparate7()}
- <section class="narrow occasion">${section('Compra por ocasión','Encuentra una botella para tu próxima mesa.')}
- <div class="reasons">${join(occasions,([i,k,n,t])=>`<a href="${url(C[i])}">${ic(k)}<b>${n}</b><span>${t}</span></a>`)}</div></section>
- <div class="wrap home"><section>${section('Compra por categoría','Encuentra rápidamente lo que buscas')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
+ <div class="wrap home"><section>${section('Compra por categoría','')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
  <div class="two">${banner(docs[6],'67405f959709d0f6','Catas & Eventos')}${banner(docs[7],'a59cf7e8efe6ba00','Canal HORECA')}</div>
- <section>${section('La selección de La Viniteca','Descubre vinos, espumantes y productos gourmet')}<div id="pick">${choices('pick')}</div></section>
- </div>${reels7()}<div class="wrap home"><section>${section('Ofertas de la tienda','Revisa nuestras ofertas')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
+ <section>${section('La selección de La Viniteca','')}<div id="pick">${choices('pick')}</div></section>
+ </div>${reels7()}<div class="wrap home"><section>${section('Ofertas de la tienda','')}${track(sales.length?sales.slice(0,12):ids(hot),'offers','desc')}</section>
  <div class="mosaic">${banner(C[226],'07d0fd4c68234780','Ofertas')}${banner(C[162],'7b748d265d247240','Espumantes')}${banner(C[218],'64e19f74152325f1','Vinos Premium')}${banner(C[203],'114c4bc7d8dfdfb7','Gourmet')}</div>
- <section>${section('Vinos por categoría','Tintos, blancos, rosados, espumantes y más')}<div id="kind">${choices('kind')}</div></section>
+ <section>${section('Vinos por categoría','')}<div id="kind">${choices('kind')}</div></section>
  <section>${section('Los más vendidos','')}${track(ids(best),'five')}</section>
  <section>${blog()}<a class="allBlog" href="#/blog">Leer el blog ›</a></section></div>
  <section class="discounts"><div class="narrow"><small>LA VINITECA</small><a href="${url(C[226])}" class="allDeals">Ver todas las ofertas →</a>${section('Selección en oferta','')}${block(sales.slice(0,4),'four','special')}</div></section>
@@ -541,9 +658,9 @@ const buy=p=>`<div class="buy">${ok(p)?qty(p):''}<div class="buyrow"><button typ
  <div class="stock">${ok(p)?'En stock · '+p.stock+' disponibles':p.stock?'Solo hay '+p.stock+' unidades. Compra mínima de '+p.min+'.':'Sin existencias'}</div>`;
 function product(p,quick=false){
  const related=p.accessories.length?ids(p.accessories):D.products.filter(o=>o.id!==p.id&&ok(o)).map(o=>[o,(o.category===p.category&&o.category!==2?4:0)+['Bodega','Cepa','Color','País'].reduce((s,k,i)=>s+(o.features[k]&&o.features[k]===p.features[k]?4-i:0),0)+o.groups.filter(i=>i!==2&&p.groups.includes(i)).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12);
-
+ 
  const body=`<div class="detail white ${quick?'quick':''}">${galeria7(p,false,quick?0:vistaInicial8(p))}
- <div class="info">${p.features.Bodega?`<div class="v-kicker">${esc([p.features.Bodega,p.features.Región].filter(Boolean).join(" · "))}</div>`:""}<h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span class="vn-tax">Impuestos incluidos</span></div>${pendienteVino7(p)}${buy(p)}<div class="short">${p.short}</div>
+ <div class="info">${p.features.Bodega?`<div class="v-kicker">${esc([p.features.Bodega,p.features.Región].filter(Boolean).join(" · "))}</div>`:""}<h1>${esc(p.name)}</h1>${attributes(p)}<div class="sum">${prices(p)} <span class="vn-tax">Impuestos incluidos</span></div>${pendienteVino7(p)}${buy(p)}<div class="short">${p.short}${p.bundle?"<p><b>Contenido</b> "+esc(p.bundle)+"</p>":""}</div>
  ${quick?link(p,'Ver todos los detalles →'):`${shareProduct(p)}<div class="reassure">${sale7()}<p>Entrega en Lima en 24 a 48 h. Despachamos a todo el Perú.</p><p>Si llega dañado o incorrecto, avísanos dentro de las 48 h.</p><p>Precio con impuestos incluidos. Venta solo a mayores de 18 años.</p><p>Atención de lunes a sábado, de 9 a. m. a 6 p. m. Tienda en Miraflores.</p></div><div class="policies">${link(docs[3],'Política De Seguridad')}${link(docs[1],'Política De Envío')}${link(docs[1],'Política De Devolución')}</div>`}</div></div>`;
  if(quick)return body;
  return crumbs(p.name,chain(p.category))+`<div class="wrap">${body}<div class="mobileBuy"><b>${money(p.price)}</b><button class="cta" data-do="add:${p.id}" ${ok(p)?'':'disabled'}>${ok(p)?'Añadir al carrito':'No disponible'}</button></div>
@@ -560,22 +677,43 @@ function comparison(){
  const products=ids(compare),keys=[...new Set(products.flatMap(p=>Object.keys(p.features)))];
  return panel('Comparar productos',products.length?`<div class="scroller"><table><thead><tr><th>Producto</th>${join(products,p=>`<td>${img(p.thumb,p.name)}${link(p)}<button data-do="compare:${p.id}">Quitar</button></td>`)}</tr></thead><tbody>${join(['Precio','Disponibilidad',...keys],k=>`<tr><th>${esc(k)}</th>${join(products,p=>`<td>${k==='Precio'?prices(p):k==='Disponibilidad'?(ok(p)?'En stock':'No disponible'):esc(p.features[k]||'—')}</td>`)}</tr>`)}</tbody></table></div>`:link(C[2],'Elige hasta 4 productos del catálogo →'));
 }
+// Aplicar promociones del panel en el carrito de la tienda.
+let code='';
+try{code=sessionStorage.getItem('vn-cupon')||''}catch{}
+function discount(){
+ const offer=(D.offers||[]).find(r=>r.kind==='coupon'&&r.code===code&&VN.active(r));
+ return offer?Math.round(total()*offer.percent/100):0
+}
+const fullTotal=()=>total()-discount();
+function couponBox(){
+ if(!count()||!D.offers?.some(r=>r.kind==='coupon'))return '';
+ return `<form id="promoForm" class="promoPanel"><label for="coupon">Cupón de descuento</label><div><input id="coupon" maxlength="24" placeholder="Código" value="${esc(code)}"><button class="cta">Aplicar</button></div><small role="status" id="couponMessage">${discount()?'Descuento para pedidos por WhatsApp.':'Se confirma por WhatsApp.'}</small></form>`
+}
 const savings=()=>Object.entries(basket).reduce((s,[id,n])=>s+Math.max(0,P[id].base-P[id].price)*n,0);
 const savingsLine=()=>savings()?'<div class="vn-saving-total">Ahorro en productos <b class="vn-cart-save">'+VN.soles(savings())+'</b></div>':'';
-const summaryCart=()=>savingsLine()+`<div class="totals"><b>${count()} producto(s)</b><span>${money(total())}</span><span>Transporte</span><span>Por confirmar</span><strong>Subtotal</strong><strong>${money(total())}</strong></div>`;
+const summaryCart=()=>savingsLine()+`<div class="totals"><b>${count()} producto(s)</b><span>${money(total())}</span>${discount()?'<span>Cupón '+esc(code)+'</span><span>− '+money(discount())+'</span>':''}<span>Transporte</span><span>Por confirmar</span><strong>Subtotal</strong><strong>${money(fullTotal())}</strong></div>`;
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='promoForm')return;e.preventDefault();
+ const value=$('#coupon').value.trim().toUpperCase();
+ if(value&&!D.offers.some(o=>o.kind==='coupon'&&o.code===value&&VN.active(o))){$('#couponMessage').textContent='Cupón no válido o vencido.';return}
+ code=value;try{sessionStorage.setItem('vn-cupon',code)}catch{}render(false);
+});
+
+
 function cart(){
  if(!count())return panel('Carrito de compras','<p>No hay más artículos en su carrito.</p>'+link(C[2],'Continuar comprando','cta'));
  return crumbs('Carrito de compras')+`<div class="wrap cart"><div class="white content"><h1>Carrito de compras</h1>${join(ids(Object.keys(basket)),p=>`<div class="line"><a href="${url(p)}">${img(p.thumb,p.name)}</a><div>${link(p)}<p>${prices(p)}</p></div>${qty(p,true)}<b>${money(basket[p.id]*p.price)}</b>${btn('remove:'+p.id,'Quitar producto','close')}</div>`)}${link(C[2],'‹ Continuar comprando','back')}</div>
- <div class="white content">${summaryCart()}<a class="cta" href="#/pedido">Finalizar compra</a><p class="local">Confirma existencias, precio final y entrega con la tienda.</p></div></div>`;
+ <div class="white content">${couponBox()}${summaryCart()}<a class="cta" href="#/pedido">Finalizar compra</a><p class="local">Confirma existencias, precio final y entrega con la tienda.</p></div></div>`;
 }
-function official(p){return 'https://viniteca.com.pe'+p.url}
+function official(p){return p.own?'https://wa.me/'+D.whatsapp+'?text='+encodeURIComponent('Hola La Viniteca, quiero confirmar '+p.name+' por '+money(p.price)): 'https://viniteca.com.pe'+p.url}
 function whatsapp(){
- const lines=['Hola La Viniteca, quiero confirmar este pedido',...Object.entries(basket).map(([i,n])=>n+' × '+P[i].name+' — '+money(P[i].price*n)),'Subtotal referencial de '+money(total()),'¿Me confirman disponibilidad y envío?'];
+ const lines=['Hola La Viniteca, quiero confirmar este pedido',...Object.entries(basket).map(([i,n])=>n+' × '+P[i].name+' — '+money(P[i].price*n)),...(discount()?['Cupón '+code+' − '+money(discount())]:[]),'Subtotal referencial de '+money(fullTotal()),'¿Me confirman disponibilidad y envío?'];
  return 'https://wa.me/'+D.whatsapp+'?text='+encodeURIComponent(lines.join('\n'))
 }
 function checkout(){
  if(!count())return cart();
  const lines=ids(Object.keys(basket));
+ if(lines.some(p=>p.own)||discount())return crumbs('Finalizar compra')+`<div class="wrap cart"><div class="white content"><h1>Confirmar por WhatsApp</h1><p>Este pedido incluye un precio especial, un cupón o una referencia exclusiva de esta tienda. Confirma el total y la entrega con La Viniteca.</p>${join(lines,p=>`<div class="shopProduct">${img(p.thumb,p.name)}<span>${basket[p.id]} × ${esc(p.name)}</span><b>${money(p.price*basket[p.id])}</b></div>`)}<a class="cta" data-contact="wa" href="${esc(whatsapp())}" target="_blank" rel="noopener noreferrer">Preparar pedido en WhatsApp ↗</a></div><div class="white content">${summaryCart()}<a href="#/carrito">‹ Volver al carrito</a><p>Venta solo a mayores de 18 años.</p></div></div>`;
  return crumbs('Finalizar compra')+`<div class="wrap cart"><div class="white content"><h1>Finalizar compra</h1>
  <h3>Comprar en La Viniteca</h3><p>Abre cada producto en la tienda oficial, selecciona las unidades y completa el pago allí. El carrito de esta página se guarda por separado.</p>
  ${join(lines,p=>`<a class="shopProduct" href="${esc(official(p))}" target="_blank" rel="noopener noreferrer" data-contact="shop">${img(p.thumb,p.name)}<span>${basket[p.id]} × ${esc(p.name)}</span><b>Ver en la tienda ↗</b></a>`)}
@@ -588,6 +726,7 @@ function trackCommerce(event,entries){
  window.fbq('track',event,{content_type:'product',currency:'PEN',contents,content_ids:contents.map(o=>o.id),value:entries.reduce((v,[id,n])=>v+P[id].price*n,0)/100});
 }
 function shareProduct(p){
+ if(p.own)return '<div class="share"><a class="deal" data-contact="wa" href="'+esc(official(p))+'" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a></div>';
  if(!p)return '';
  const page=encodeURIComponent(official(p));
  return `<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${page}" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://twitter.com/intent/tweet?url=${page}" target="_blank" rel="noopener noreferrer">X (Twitter)</a><a class="deal" data-contact="shop" target="_blank" rel="noopener noreferrer" href="${esc(official(p))}">Ver en la tienda oficial ↗</a></div>`;
@@ -633,7 +772,7 @@ function render(top=true){
  const [n,body,meta]=resolvePage();
  document.title=n.includes('Viniteca')?n:n+' | La Viniteca';
  $('meta[name="description"]').content=meta||n;
- main.innerHTML=body;
+ desmontar10();main.innerHTML=body;montar10();
  if(top)window.scrollTo(0,0);
  const page=route()[0];
  const match=page.match(/\/(\d+)-[^/]+\.html$/);
@@ -725,3 +864,5 @@ if(location.hash==='#inicio')history.replaceState(null,'','/#/');
 $('header').innerHTML=header();$('footer').innerHTML=footer()+'<button data-do="up" aria-label="Volver arriba" class="up">↑</button>';render();
 window.addEventListener('scroll',()=>$('.up').classList.toggle('show',window.scrollY>450),{passive:true});
 
+
+});
