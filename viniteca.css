@@ -1289,3 +1289,33 @@ body,button,input,select,textarea{font-family:var(--v-sans)}
 .vn14-card-buy{color:#fff;background:#67283b;display:block;width:100%;font:700 13px/1.2 var(--v-sans);border:0;border-radius:5px;padding:11px 8px;cursor:pointer;margin-top:11px}
 .vn14-card-buy:hover{background:#3e1826}
 @media(max-width:700px){.v-hero.hero{height:560px}.v-hero.hero .slide img.v-cava,.v-hero.hero .slide:first-child img.v-cava{height:56%}.v-hero.hero .slide:after,.v-hero.hero .slide:first-child:after{background:linear-gradient(180deg,#281018 0%,#30141b 38%,#30141b 43%,#2a111a80 58%,transparent 88%)}.vn14-hero-ficha{bottom:58px}.vn14-card-buy{font-size:12px;padding:10px 4px}}
+
+/* Acciones sobre fondos oscuros: solo texto en oro neón, sin cajas. */
+:root{--vn14-neon:#ffe778;--vn14-neon-sec:#f5d9a2}
+.v-hero.hero .overlay .v-links .cta,
+.v-hero.hero .overlay .v-links .v-under,
+.vn14-oferta-cta{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  text-transform:none;color:var(--vn14-neon);
+  text-shadow:0 0 9px #ffe77866,0 0 22px #ffd15c24;
+  padding:9px 0;min-height:44px;
+  text-decoration:none;text-underline-offset:6px;
+  transition:color .18s,text-shadow .18s;
+}
+.v-hero.hero .overlay .v-links .cta{font-size:17px;font-weight:800;gap:12px}
+.v-hero.hero .overlay .v-links .v-under{font-size:15px;font-weight:600;color:var(--vn14-neon-sec);text-shadow:0 0 10px #f5d9a259}
+.v-hero.hero .overlay .v-links .cta:hover,
+.v-hero.hero .overlay .v-links .v-under:hover,
+.vn14-oferta-cta:hover{background:transparent;color:#fff6ba;text-shadow:0 0 14px #ffe778bb,0 0 25px #ffcf5e66;text-decoration:underline;transform:none}
+.v-hero.hero .overlay .v-links .cta:focus-visible,
+.v-hero.hero .overlay .v-links .v-under:focus-visible,
+.vn14-oferta-cta:focus-visible{outline:2px solid var(--vn14-neon);outline-offset:4px}
+.vn14-oferta-cta{font-size:17px;font-weight:800;gap:9px;white-space:nowrap}
+@media(max-width:700px){
+ .v-hero.hero .overlay .v-links .cta{font-size:15px;padding:8px 0;min-height:44px}
+ .v-hero.hero .overlay .v-links .v-under{font-size:13px;padding:8px 0;min-height:44px}
+ .vn14-oferta-cta{font-size:13px;padding:8px 0;min-height:44px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .v-hero.hero .overlay .v-links .cta,.v-hero.hero .overlay .v-links .v-under,.vn14-oferta-cta{transition:none}
+}
