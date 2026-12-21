@@ -589,6 +589,36 @@ function completar10(p,album){
 
 
 
+// Recomendaciones calculadas con el catálogo y su disponibilidad actual.
+function ofertasVenta(p, excluir=[]){
+ const bloqueados=new Set([p.id,...excluir.map(Number)]);
+ const disponible=q=>q&&!bloqueados.has(q.id)&&ok(q);
+ const bebida=Boolean(p.features.Alcohol)||p.groups.some(i=>[10,11,12,13,162,182].includes(i))||/vino|champagne|espumante|limoncello|pisco|grappa/i.test(p.name);
+ let superior=null;
+ if(p.id===270&&disponible(P[289]))superior=P[289];
+ else if(bebida){
+  const comparables=D.products.filter(q=>disponible(q)&&q.price>p.price&&q.price<=p.price*2.2&&(!p.features.Color||q.features.Color===p.features.Color)&&((q.category===p.category&&p.category!==2)||q.features.Bodega===p.features.Bodega)&&((p.features.Cepa&&q.features.Cepa===p.features.Cepa)||(p.features.Bodega&&q.features.Bodega===p.features.Bodega)||(p.brand&&q.brand===p.brand)));
+  comparables.sort((a,b)=>a.price-b.price);superior=comparables[0]||null;
+ }
+ const elegidos=[];
+ function sumar(ids){for(const id of ids){const q=P[id];if(disponible(q)&&!elegidos.some(o=>o.id===q.id)&&q.id!==superior?.id)elegidos.push(q)}}
+ if(p.id===270||/limoncello/i.test(p.name))sumar([578,223,225]);
+ else if(bebida)sumar([576,207,205]);
+ else if(p.groups.includes(203))sumar([68,163,260]);
+ return {superior,complementos:elegidos.slice(0,3)};
+}
+function tarjetaVenta(q,principal,esSuperior=false){
+ const cantidad=minQ(q),subtotal=principal.price+q.price*cantidad;
+ return `<article class="vn-sugerencia"><a class="vn-sugerencia-img" href="${url(q)}">${img(q.thumb,q.name)}</a><div><a class="vn-sugerencia-nombre" href="${url(q)}">${esc(q.name)}</a><div class="vn-sugerencia-precio">${money(q.price)}${cantidad>1?` · mínimo ${cantidad}`:''}</div>${esSuperior?`<small>${esc([q.features.Tamaño,q.features.Alcohol?'Alcohol '+q.features.Alcohol:''].filter(Boolean).join(' · '))}</small>`:''}${esSuperior?`<small>${q.price>principal.price?'Diferencia de '+money(q.price-principal.price):''}</small>`:`<small>Juntos desde ${money(subtotal)}</small>`}</div>${esSuperior?`<a class="vn-sugerencia-enlace" href="${url(q)}">Ver opción</a>`:`<button type="button" data-do="add:${q.id}" class="vn-sugerencia-boton">Añadir</button>`}</article>`;
+}
+function sugerenciasVenta(p,enCarrito=false){
+ const excluir=enCarrito?Object.keys(basket):[];
+ const {superior,complementos}=ofertasVenta(p,excluir);
+ if(!superior&&!complementos.length)return '';
+ return `<section class="vn-ventas" aria-label="Recomendaciones para ${esc(p.name)}">${superior&&!enCarrito?`<div class="vn-venta-grupo"><div class="vn-venta-titulo"><h2>Descubre otra opción</h2><p>Compara con tu elección ${esc([p.features.Tamaño,p.features.Alcohol?'Alcohol '+p.features.Alcohol:''].filter(Boolean).join(' · '))}</p></div>${tarjetaVenta(superior,p,true)}</div>`:''}${complementos.length?`<div class="vn-venta-grupo"><div class="vn-venta-titulo"><h2>Completa tu selección</h2><p>Una sugerencia para acompañar ${esc(p.name)}</p></div><div class="vn-venta-lista">${join(complementos,q=>tarjetaVenta(q,p))}</div></div>`:''}</section>`;
+}
+function sugerenciasCarrito(){const p=ids(Object.keys(basket)).find(q=>q&&ofertasVenta(q,Object.keys(basket)).complementos.length);return p?sugerenciasVenta(p,true):''}
+
 function home(){
  return `${portada7()}${confianza7()}${escaparate7()}
  <div class="wrap home"><section>${section('Compra por categoría','')}<div class="circleRow">${join(homeCats,([i,n,k])=>`<a href="${url(C[i])}">${img(art(k),n)}${n}</a>`)}</div></section>
@@ -667,7 +697,7 @@ function product(p,quick=false){
  <section class="white specs"><div class="tabs">${join(['Descripción','Detalles del producto','Opiniones'],(t,i)=>`<button data-do="spec:${i}" class="${!i?'sel':''}">${t}</button>`)}</div>
  <div class="spec prose">${p.long||p.short||dataSheet(p)}</div>
  <div class="spec" hidden>${p.ref||Object.keys(p.features).length?dataSheet(p):'<p>'+esc(p.name)+'</p>'}</div><div class="spec" hidden>${tabOpiniones7(p)}</div></section>
- <section class="related">${section('Productos relacionados')}${track(related,'five')}</section></div>`;
+ ${sugerenciasVenta(p)}<section class="related">${section('Productos relacionados')}${track(related,'five')}</section></div>`;
 }
 function article(t,post=false){
  return crumbs(t.title,post?[{url:'/blog',name:'Blog'}]:[])+`<article class="white wrap content prose">${t.html.includes('<h1>')?'':'<h1>'+esc(t.title)+'</h1>'}${post?img(art(covers[t.id]),t.title,'cover'):''}${t.html}${post?link({url:'/blog'},'‹ Todos los artículos','back'):''}</article>`;
@@ -702,7 +732,7 @@ document.addEventListener('submit',e=>{
 
 function cart(){
  if(!count())return panel('Carrito de compras','<p>No hay más artículos en su carrito.</p>'+link(C[2],'Continuar comprando','cta'));
- return crumbs('Carrito de compras')+`<div class="wrap cart"><div class="white content"><h1>Carrito de compras</h1>${join(ids(Object.keys(basket)),p=>`<div class="line"><a href="${url(p)}">${img(p.thumb,p.name)}</a><div>${link(p)}<p>${prices(p)}</p></div>${qty(p,true)}<b>${money(basket[p.id]*p.price)}</b>${btn('remove:'+p.id,'Quitar producto','close')}</div>`)}${link(C[2],'‹ Continuar comprando','back')}</div>
+ return crumbs('Carrito de compras')+`<div class="wrap cart"><div class="white content"><h1>Carrito de compras</h1>${join(ids(Object.keys(basket)),p=>`<div class="line"><a href="${url(p)}">${img(p.thumb,p.name)}</a><div>${link(p)}<p>${prices(p)}</p></div>${qty(p,true)}<b>${money(basket[p.id]*p.price)}</b>${btn('remove:'+p.id,'Quitar producto','close')}</div>`)}${link(C[2],'‹ Continuar comprando','back')}${sugerenciasCarrito()}</div>
  <div class="white content">${couponBox()}${summaryCart()}<a class="cta" href="#/pedido">Finalizar compra</a><p class="local">Confirma existencias, precio final y entrega con la tienda.</p></div></div>`;
 }
 function official(p){return p.own?'https://wa.me/'+D.whatsapp+'?text='+encodeURIComponent('Hola La Viniteca, quiero confirmar '+p.name+' por '+money(p.price)): 'https://viniteca.com.pe'+p.url}
@@ -843,7 +873,7 @@ document.addEventListener('click',ev=>{
   if(!put(id,n)){
    modal(`<h2>Revisa la cantidad</h2><p>${esc(p.name)}</p><p>${p.stock} unidades en stock. Ya tienes ${basket[id]||0} en el carrito.</p><a href="#/carrito" class="cta">Ver carrito</a>`);break;
   }
-  trackCommerce('AddToCart',[[id,n]]);   modal(`<h2>Producto añadido correctamente al carrito</h2><div class="added">${img(p.thumb,p.name)}<div>${esc(p.name)}<p>${n} × ${money(p.price)}</p></div></div>${summaryCart()}<div class="buttons"><button data-do="close">Continuar comprando</button><a href="#/carrito" class="cta">Ver carrito</a><a href="#/pedido" class="cta">Finalizar compra</a></div>`,'confirm');break}
+  if(location.hash.startsWith('#/carrito'))render(false);trackCommerce('AddToCart',[[id,n]]);   modal(`<h2>Producto añadido correctamente al carrito</h2><div class="added">${img(p.thumb,p.name)}<div>${esc(p.name)}<p>${n} × ${money(p.price)}</p></div></div>${summaryCart()}<div class="buttons"><button data-do="close">Continuar comprando</button><a href="#/carrito" class="cta">Ver carrito</a><a href="#/pedido" class="cta">Finalizar compra</a></div>`,'confirm');break}
 
  }
 });
